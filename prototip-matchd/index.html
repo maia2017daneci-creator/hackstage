@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MATCHD prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF7F5;--bg2:#F3EDF8;--panel:#FFFFFF;--panel2:#F0EBF8;--ink:#2A2540;--mute:rgba(42,37,64,.64);--line:rgba(42,37,64,.12);--acc:#7C68D6;--acc2:#B9A9F2;--accsoft:rgba(124,104,214,.14);--onacc:#FFFFFF;--warn:#A9651A;--bad:#C93C32;--shadow:0 8px 28px rgba(80,60,140,.10);--rail:#F7F2F4}
+html[data-theme=dark]{--bg:#1E1A2C;--bg2:#2A2540;--panel:#2A2540;--panel2:#352F4F;--ink:#F3F0FA;--mute:rgba(243,240,250,.66);--line:rgba(243,240,250,.14);--acc:#A997F2;--acc2:#6A58C0;--accsoft:rgba(169,151,242,.20);--onacc:#1B1730;--warn:#F0B35A;--bad:#FF7B6E;--shadow:0 8px 28px rgba(0,0,0,.35);--rail:#191526}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+.badge{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.badge.lime{border-color:var(--acc);color:var(--acc)}
+.badge.warn{border-color:var(--warn);color:var(--warn)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-weight:500}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:9px}
+.art{position:relative;border-radius:18px;overflow:hidden;min-height:150px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.art:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.45),transparent 45%),linear-gradient(to top,rgba(30,20,60,.35),transparent 60%)}
+.art>*{position:relative;z-index:1}
+.art .mono{position:absolute;right:16px;bottom:-14px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:120px;line-height:1;opacity:.28;z-index:1}
+.pill{display:inline-block;background:rgba(255,255,255,.82);color:#2A2540;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:600}
+.banner{border-radius:22px;padding:22px 26px;background:linear-gradient(110deg,var(--panel),var(--accsoft));border:1px solid var(--line);margin-bottom:16px}
+.avatar{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;color:#fff;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:26px;background:linear-gradient(135deg,var(--a1),var(--a2));border:3px solid var(--panel);box-shadow:var(--shadow)}
+.tilt{position:relative;height:330px;overflow:hidden;max-width:100%}
+.tilt .art{position:absolute;width:190px;height:290px;border-radius:24px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.tilt .art:first-child{left:3%;top:14px;transform:rotate(-6deg)}
+.tilt .art:last-child{right:4%;top:40px;transform:rotate(7deg)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.ov{position:fixed;inset:0;background:rgba(30,20,60,.55);z-index:30;display:grid;place-items:center;padding:16px;overflow:auto}
+.ovbox{background:var(--bg);border-radius:28px;max-width:760px;width:100%;padding:30px 24px;text-align:center;box-shadow:var(--shadow)}
+.ovbox h1{font-size:clamp(34px,7vw,60px);line-height:1}
+.ovbox h1 em{color:var(--acc);font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.heart{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-size:24px;margin:-28px auto;position:relative;z-index:2;border:4px solid var(--bg)}
+.logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.03em}
+.logo i{color:var(--acc);font-style:normal}
+.sp{flex:1}
+select,input,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%;min-height:70px;resize:vertical}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.app.has-ins{grid-template-columns:200px minmax(0,1fr) 320px}
+nav.side{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;background:var(--rail)}
+nav.side button,nav.bottom button{background:none;border:0;text-align:left;padding:10px 14px;border-radius:14px;color:var(--mute);font-weight:500}
+nav.side button.on,nav.bottom button.on{color:var(--ink);background:var(--accsoft)}
+nav.bottom .ico{display:block;margin:0 auto 2px}
+nav.bottom{display:none}
+main{padding:24px;min-width:0}
+aside.ins{border-left:1px solid var(--line);padding:22px 18px;background:var(--rail)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.tile b{display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;line-height:1.1;color:var(--acc)}
+.list>div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.score{font-family:"Space Grotesk",sans-serif;font-weight:700;color:var(--acc)}
+.bar{height:6px;background:var(--panel2);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.na i{background:repeating-linear-gradient(45deg,rgba(128,128,128,.55),rgba(128,128,128,.55) 4px,rgba(128,128,128,.25) 4px,rgba(128,128,128,.25) 8px)}
+.crit{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.tag{display:inline-block;background:var(--panel2);border-radius:99px;padding:3px 11px;font-size:12px;margin:2px 3px 2px 0}
+.tag.hit{background:var(--accsoft);color:var(--acc);font-weight:600}
+#card{touch-action:pan-y;user-select:none;transition:transform .18s}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.hero h1{font-size:clamp(38px,6.2vw,68px);line-height:1}
+.hero h1 i{color:var(--acc);font-style:normal}
+.pick{cursor:pointer;text-align:left;width:100%}
+.pick:hover{border-color:var(--acc)}
+.tabs{display:flex;gap:6px;margin:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:9px 14px;color:var(--mute);font-weight:500}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.phone{width:230px;aspect-ratio:9/16;border:2px solid var(--line);border-radius:26px;background:linear-gradient(160deg,#6A58C0,#2A2540 70%);color:#fff;padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;margin:0 auto}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--panel2)}
+.msg{padding:8px 12px;border-radius:10px;background:var(--panel2);margin:6px 0;max-width:80%}
+.msg.me{background:var(--accsoft);margin-left:auto}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--acc);color:var(--onacc);padding:9px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.chk{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:13px}
+.chk span.dot{flex:none;width:16px;height:16px;border:1px solid var(--mute);border-radius:50%;margin-top:2px}
+.chk.done span.dot{background:var(--acc);border-color:var(--acc)}
+.chk.done{color:var(--mute)}
+@media (max-width:1100px){.app.has-ins{grid-template-columns:200px minmax(0,1fr)}aside.ins{display:none}}
+@media (max-width:760px){
+ .app,.app.has-ins{grid-template-columns:1fr}
+ nav.side{display:none}
+ nav.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ nav.bottom button{text-align:center;padding:9px 6px;font-size:12px}
+ main{padding:16px;padding-bottom:84px}
+ .g3,.g2{grid-template-columns:1fr}
+ .crit{grid-template-columns:110px 1fr 38px}
+ .top{padding:10px 14px;flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="core">
+/* ===== CORE: synthetic demo data + transparent scoring (no DOM) ===== */
+const WEIGHTS = [
+  {key:'audience', label:'Audience interests', w:30},
+  {key:'age',      label:'Age overlap',        w:20},
+  {key:'identity', label:'Artist / brand identity', w:20},
+  {key:'market',   label:'Market overlap',     w:15},
+  {key:'spending', label:'Purchasing power',   w:10},
+  {key:'content',  label:'Content fit',        w:5}
+];
+const REGION_LABEL = {US:'USA',UK:'UK',WEU:'Western Europe',SEU:'Southern Europe',EEU:'Eastern Europe',CEU:'Central Europe',LATAM:'Latin America'};
+const SPEND_LABEL = {1:'Low',1.5:'Low–medium',2:'Medium',2.5:'Medium–high'};
+const ALIAS = {'luxury fashion':'fashion','digital art':'art'};
+
+const ARTISTS = [
+ {id:'saintvero',type:'artist',name:'SAINT VERO',meta:'24 · Atlanta, USA · Melodic trap / alternative hip-hop',
+  bio:'Introspective lyrics, sparse R&B production and understated styling. Prefers studio-led content to party endorsements.',
+  age:[18,28],regions:['US','UK','WEU'],interests:['streetwear','luxury fashion','nightlife','music production'],spend:2.5,
+  identity:['studio-led','understated','premium','editorial','nightlife'],platforms:null},
+ {id:'kilobanks',type:'artist',name:'KILO BANKS',meta:'26 · South London, UK · Drill / trap',
+  bio:'Direct writing about ambition and financial independence. Underground visual identity; natural fit for sneaker and football culture.',
+  age:[18,27],regions:['UK','WEU','CEU','EEU'],interests:['sneakers','football','gaming','fitness'],spend:2,
+  identity:['underground','streetwear','sports','independent','gritty'],platforms:null},
+ {id:'milarouge',type:'artist',name:'MILA ROUGE',meta:'23 · Marseille, France · Experimental rap',
+  bio:'French/English lyrics over electronic production. Works with independent designers; editorial rather than conventional influencer content.',
+  age:[18,29],regions:['WEU','UK','SEU'],interests:['fashion','beauty','photography','festivals','digital art'],spend:2.5,
+  identity:['editorial','independent','premium','experimental','streetwear'],platforms:null},
+ {id:'drewstatic',type:'artist',name:'DREW STATIC',meta:'21 · Houston, USA · Rage rap',
+  bio:'Distorted bass, energetic live shows and gaming-inspired visuals. Active online community; suited to hands-on tech demos.',
+  age:[18,24],regions:['US','CEU','EEU'],interests:['gaming','technology','sneakers','festivals','streaming'],spend:2,
+  identity:['gaming','tech','live-energy','community','festival-ready'],platforms:null},
+ {id:'nicosantosjr',type:'artist',name:'NICO SANTOS JR.',meta:'25 · Miami, USA · Latin trap',
+  bio:'Spanish/English rap with reggaeton influences. Social, travel-oriented content and festival performances.',
+  age:[18,30],regions:['US','LATAM','SEU'],interests:['nightlife','travel','fashion','dancing','festivals'],spend:2,
+  identity:['social','travel','live-energy','festival-ready','nightlife'],platforms:null}
+];
+const BRANDS = [
+ {id:'offhours',type:'brand',name:'OFFHOURS',meta:'London · Independent premium streetwear',
+  bio:'Limited collections, artist merchandise and direct sales.',
+  age:[18,30],regions:['US','UK','WEU','SEU','EEU','CEU'],interests:['streetwear','sneakers','hip-hop','fashion','festivals'],spend:2.5,
+  identity:['independent','premium','streetwear','editorial','limited'],platforms:['Instagram','TikTok','Pinterest'],
+  catalogue:[['tee','Heavyweight T-shirt',4500],['hoodie','Oversized hoodie',9500],['jacket','Technical jacket',18000],['cargo','Cargo pants',11000],['cap','Cap / beanie',3500],['bag','Crossbody bag',6500],['silver','Silver accessory',8500]]},
+ {id:'sidechain',type:'brand',name:'SIDECHAIN',meta:'Berlin · Consumer and studio audio',
+  bio:'Product trials, creator demonstrations and artist audio presets.',
+  age:[18,35],regions:['US','UK','CEU'],interests:['music production','gaming','technology','content creation'],spend:2.5,
+  identity:['tech','studio-led','gaming','community','premium'],platforms:['YouTube','Twitch','TikTok','Instagram'],
+  catalogue:[['hp','Wireless headphones',14900],['buds','Earbuds',8900],['speaker','Portable speaker',11900],['studio','Studio headphones',19900],['mic','Portable microphone',12900],['plugs','Concert earplugs',3500],['acc','Audio accessories',2500]]},
+ {id:'lateshift',type:'brand',name:'LATE SHIFT',meta:'Miami · Functional beverages and festival accessories',
+  bio:'Sampling, festival activations and retail sales.',
+  age:[18,30],regions:['US','UK','SEU','EEU'],interests:['festivals','gaming','nightlife','fitness','travel'],spend:1.5,
+  identity:['festival-ready','nightlife','live-energy','social','community'],platforms:['TikTok','Instagram','Twitch'],
+  catalogue:[['energy','Energy drink',280],['electro','Electrolyte drink',320],['spark','Sparkling water',220],['decaf','Caffeine-free drink',350],['powder','Hydration powder',1800],['bottle','Bottle',2500],['cooler','Cooler bag',3500],['tee','T-shirt',3000]]}
+];
+const ALL = [...BRANDS, ...ARTISTS];
+const byId = id => ALL.find(x => x.id === id);
+const pairKey = (a,b) => [a,b].sort().join('|');
+const SAMPLE_PKG = {
+  [pairKey('offhours','milarouge')]:{jacket:1,hoodie:1,silver:1,bag:1},
+  [pairKey('sidechain','drewstatic')]:{hp:1,speaker:1,mic:1,plugs:1},
+  [pairKey('lateshift','nicosantosjr')]:{energy:6,electro:6,decaf:6,powder:1,bottle:1,cooler:1,tee:1}
+};
+
+const norm = s => { s = String(s).toLowerCase().trim(); return ALIAS[s] || s; };
+// two-way coverage: average of (shared / size of A) and (shared / size of B)
+function coverage(a, b, labeler){
+  const A = [...new Set(a.map(norm))], B = [...new Set(b.map(norm))];
+  const shared = A.filter(x => B.includes(x));
+  const v = A.length && B.length ? (shared.length/A.length + shared.length/B.length)/2 : 0;
+  return {v, shared: shared.map(labeler || (x=>x))};
+}
+function ageCoverage(r1, r2){
+  const lo = Math.max(r1[0], r2[0]), hi = Math.min(r1[1], r2[1]);
+  const ov = Math.max(0, hi - lo + 1), l1 = r1[1]-r1[0]+1, l2 = r2[1]-r2[0]+1;
+  return {v:(ov/l1 + ov/l2)/2, lo, hi, ov};
+}
+function scorePair(x, y){
+  const artist = x.type==='artist' ? x : y, brand = x.type==='brand' ? x : y;
+  const parts = [];
+  const au = coverage(artist.interests, brand.interests);
+  parts.push({key:'audience', v:au.v, ev: au.shared.length ? 'Shared interests: '+au.shared.join(', ') : 'No shared audience interests.', shared:au.shared});
+  const ag = ageCoverage(artist.age, brand.age);
+  parts.push({key:'age', v:ag.v, ev:`Artist audience ${artist.age[0]}–${artist.age[1]}, brand target ${brand.age[0]}–${brand.age[1]}; ${ag.ov} shared years.`, shared:[]});
+  const id = coverage(artist.identity, brand.identity);
+  parts.push({key:'identity', v:id.v, ev: id.shared.length ? 'Shared identity traits: '+id.shared.join(', ') : 'No shared identity traits.', shared:id.shared});
+  const mk = coverage(artist.regions, brand.regions, r => REGION_LABEL[r]);
+  parts.push({key:'market', v:mk.v, ev: mk.shared.length ? 'Shared markets: '+mk.shared.join(', ') : 'No shared markets.', shared:mk.shared});
+  const sp = Math.max(0, 1 - Math.abs(artist.spend - brand.spend)/2);
+  parts.push({key:'spending', v:sp, ev:`Artist audience: ${SPEND_LABEL[artist.spend]}; brand target: ${SPEND_LABEL[brand.spend]}.`, shared:[]});
+  if (artist.platforms && brand.platforms){
+    const ct = coverage(artist.platforms, brand.platforms);
+    parts.push({key:'content', v:ct.v, ev:'Shared platforms: '+(ct.shared.join(', ')||'none'), shared:ct.shared});
+  } else {
+    parts.push({key:'content', v:null, ev:'Artist platform and content-format data not provided.', shared:[]});
+  }
+  let num = 0, den = 0, missing = [];
+  parts.forEach(p => {
+    const meta = WEIGHTS.find(w => w.key === p.key); p.label = meta.label; p.w = meta.w;
+    if (p.v == null) missing.push(meta.label); else { num += p.v*p.w; den += p.w; }
+  });
+  const total = Math.round(num/den*100);
+  const cov = den/100;
+  const confidence = cov >= .9 ? 'High' : cov >= .7 ? 'Medium' : 'Low';
+  const present = parts.filter(p => p.v != null).sort((a,b) => a.v - b.v);
+  return {total, parts, missing, coverage:Math.round(cov*100), confidence, weakest:present[0], strongest:present[present.length-1], artist, brand};
+}
+const SCORE_CACHE = {};
+function pairScore(a, b){ const k = pairKey(a,b); return SCORE_CACHE[k] || (SCORE_CACHE[k] = scorePair(byId(a), byId(b))); }
+const money = c => '€' + (c % 100 === 0 ? (c/100) : (c/100).toFixed(2));
+</script>
+
+<script id="app">
+/* ===== APP ===== */
+const LS = 'matchd-demo-v1';
+function fresh(){ return {celebrate:null, acct:null, view:'home', actions:{}, hist:{}, matches:{}, notes:[], ws:{}, flags:{}, tab:'brief', analysis:false}; }
+let S;
+try { S = JSON.parse(localStorage.getItem(LS)) || fresh(); } catch(e){ S = fresh(); }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = s => document.querySelector(s);
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove('show'), 2600); }
+
+const me = () => byId(S.acct);
+const others = () => (me().type === 'brand' ? ARTISTS : BRANDS);
+const myAct = () => (S.actions[S.acct] = S.actions[S.acct] || {});
+const myHist = () => (S.hist[S.acct] = S.hist[S.acct] || []);
+const myMatches = () => Object.values(S.matches).filter(m => m.key.split('|').includes(S.acct));
+function queue(){ const a = myAct(); return others().filter(o => !a[o.id]).sort((p,q) => pairScore(S.acct,q.id).total - pairScore(S.acct,p.id).total); }
+function note(to, text, link){ S.notes.push({to, text, at:Date.now(), link:link||null}); }
+function wsOf(key){
+  if (!S.ws[key]){
+    const {brand, artist} = (() => { const [x,y] = key.split('|'); const a = byId(x), b = byId(y); return a.type==='brand' ? {brand:a,artist:b} : {brand:b,artist:a}; })();
+    S.ws[key] = {brief:{objective:`Introduce ${brand.name} to ${artist.name}'s audience with an authentic, editorial campaign.`, budget:'€500 (products only; shipping and campaign fees excluded)', deliverables:'1 vertical Reel (draft + final), 2 Stories, 1 feed post', dates:'Drafts due in 2 weeks · publishing window to be agreed'},
+      pkg:{items:{}, budget:500, ok:{brand:false,artist:false}}, concept:null, cok:{brand:false,artist:false}, sched:null, msgs:[]};
+  }
+  return S.ws[key];
+}
+function doAction(kind, targetId){
+  const meId = S.acct, a = myAct(), prev = a[targetId];
+  const entry = {target:targetId, prev, noteIdx:null, matchKey:null};
+  a[targetId] = kind;
+  if (kind === 'connect'){
+    const other = (S.actions[targetId]||{})[meId] === 'connect';
+    const key = pairKey(meId, targetId);
+    if (other && !S.matches[key]){
+      S.matches[key] = {key, at:Date.now()}; S.celebrate = key;
+      entry.matchKey = key;
+      note(meId, `It's a mutual match with ${byId(targetId).name}.`, 'ws:'+key);
+      note(targetId, `It's a mutual match with ${byId(meId).name}.`, 'ws:'+key);
+      toast("It's a match! A shared workspace is open.");
+    } else if (!other){
+      note(targetId, `${byId(meId).name} is interested in working with you.`, 'home');
+      entry.noteIdx = S.notes.length - 1;
+      toast('Interest sent to '+byId(targetId).name);
+    }
+  } else toast(kind === 'save' ? 'Saved to shortlist' : 'Passed');
+  myHist().push(entry);
+  S.analysis = false; save(); render();
+}
+function undo(){
+  const h = myHist(), e = h[h.length-1];
+  if (!e) return toast('Nothing to undo');
+  if (e.matchKey) return toast("A mutual match can't be undone");
+  h.pop();
+  const a = myAct();
+  if (e.prev) a[e.target] = e.prev; else delete a[e.target];
+  if (e.noteIdx != null) S.notes[e.noteIdx] = null;
+  S.notes = S.notes.filter(Boolean);
+  toast('Last action undone'); save(); render();
+}
+function incoming(){ // others who connected to me, no match yet, and I haven't connected
+  return others().filter(o => (S.actions[o.id]||{})[S.acct]==='connect' && myAct()[o.id] !== 'connect' && myAct()[o.id] !== 'pass');
+}
+
+/* ---------- views ---------- */
+function scoreRing(v, size){
+  const r = size/2-6, c = 2*Math.PI*r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Compatibility score ${v} out of 100"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" style="fill:var(--acc)" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="${size/3}">${v}</text></svg>`;
+}
+function breakdown(sc, full){
+  return sc.parts.map(p => `<div class="crit"><div>${esc(p.label)} <span class="mute">${p.w}%</span></div><div class="bar ${p.v==null?'na':''}"><i style="width:${p.v==null?100:Math.round(p.v*100)}%"></i></div><div class="mute">${p.v==null?'n/a':Math.round(p.v*100)}</div></div>${full?`<div class="small mute" style="margin:-4px 0 6px">${esc(p.ev)}</div>`:''}`).join('');
+}
+const ART = {saintvero:['#8E7CE0','#E7A7D0'],kilobanks:['#5E6FD8','#9DB7F0'],milarouge:['#9B7BE0','#F0A9C8'],drewstatic:['#6E8BE8','#B79BF0'],nicosantosjr:['#C48BE0','#F3B3A6'],offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
+const artVars = o => `--a1:${ART[o.id][0]};--a2:${ART[o.id][1]}`;
+const mono = o => o.name.replace(/[^A-Z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2);
+const ICONS = {home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',inbox:'<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+function setTheme(t){ document.documentElement.setAttribute('data-theme', t); try{ localStorage.setItem('matchd-theme', t); }catch(e){} }
+try{ setTheme(localStorage.getItem('matchd-theme') || 'light'); }catch(e){ setTheme('light'); }
+function tags(arr, hits){ const h = (hits||[]).map(norm); return arr.map(t => `<span class="tag ${h.includes(norm(t))?'hit':''}">${esc(t)}</span>`).join(''); }
+
+function vLanding(){
+  const role = S.role;
+  const pick = role ? (role==='brand'?BRANDS:ARTISTS) : null;
+  const mr = byId('milarouge'), oh = byId('offhours');
+  return `<div style="max-width:1040px;margin:0 auto;padding:22px 20px 80px">
+  <div class="row"><div class="logo">MATCHD<i>.</i></div><span class="sp"></span><span class="badge warn">Synthetic demo data</span><button class="btn sm" data-do="theme">Light / dark</button></div>
+  <div class="row" style="gap:30px;align-items:center;margin-top:30px"><div class="hero" style="flex:1;min-width:280px"><span class="badge">Artists × Brands × Collabs</span>
+  <h1 style="margin:18px 0 14px">Where music meets <i>brands.</i></h1>
+  <p style="font-size:18px;max-width:520px" class="mute">Discover the right collaborators, get matched with brands or artists that fit your vibe, and turn ideas into real campaigns.</p></div>
+  <div class="tilt" style="flex:1;min-width:300px"><div class="art" style="${artVars(mr)}"><span class="pill" style="align-self:flex-start">Artist</span><div><b class="disp" style="font-size:22px">${esc(mr.name)}</b><div style="font-size:12px;opacity:.9">Experimental rap</div></div><span class="mono">${mono(mr)}</span></div><div class="art" style="${artVars(oh)}"><span class="pill" style="align-self:flex-start">Brand</span><div><b class="disp" style="font-size:22px">${esc(oh.name)}</b><div style="font-size:12px;opacity:.9">Streetwear</div></div><span class="mono">${mono(oh)}</span></div></div></div>
+  <div class="pillars"><div class="card"><h3>Discover</h3><p class="mute small">Find artists or brands that truly align.</p></div><div class="card"><h3>Match</h3><p class="mute small">Connect through explainable, data-backed compatibility.</p></div><div class="card"><h3>Collaborate</h3><p class="mute small">Turn the match into a PR package, a concept and a campaign plan.</p></div></div>
+  ${!pick ? `<h3 style="margin:36px 0 12px">Get started as</h3><div class="grid g2">
+    <button class="card pick" data-do="role" data-v="brand"><span class="badge">Brand</span><h2 style="margin:10px 0 4px">I represent a brand</h2><div class="mute">Find artists whose audience fits your product.</div></button>
+    <button class="card pick" data-do="role" data-v="artist"><span class="badge">Artist / manager</span><h2 style="margin:10px 0 4px">I represent an artist</h2><div class="mute">Find brands that fit your audience and creative boundaries.</div></button></div>
+    <p class="small mute" style="margin-top:22px">Demo login: no real authentication, passwords or personal data are used. All artists, brands, prices and audiences are fictional.</p>`
+  : `<h3 style="margin:36px 0 12px">Choose a demo ${role} account</h3><div class="grid g2">${pick.map(p => `<button class="card pick" data-do="login" data-v="${p.id}"><div class="row"><div class="avatar" style="${artVars(p)}">${mono(p)}</div><div><h2>${esc(p.name)}</h2><div class="mute small">${esc(p.meta)}</div></div></div></button>`).join('')}</div>
+    <p style="margin-top:18px"><button class="btn sm" data-do="role" data-v="">← Back</button></p>`}
+  </div>`;
+}
+
+function vHome(){
+  const m = me(), q = queue().slice(0,3), inc = incoming(), mt = myMatches(), saved = others().filter(o => myAct()[o.id]==='save');
+  return `<div class="banner row"><div class="avatar" style="${artVars(m)}">${mono(m)}</div><div><h2>Welcome back, ${esc(m.name)}.</h2><p class="mute" style="margin:2px 0 0">${esc(m.meta)}</p></div></div>
+  <div class="grid g3">
+   <div class="card tile"><b>${mt.length}</b>Mutual matches</div>
+   <div class="card tile"><b>${inc.length}</b>Interest received</div>
+   <div class="card tile"><b>${saved.length}</b>Saved profiles</div></div>
+  <div class="card" style="margin-top:14px"><h3>Recommended for you</h3><div class="list" style="margin-top:8px">${q.length ? q.map(o => `<div><div><b>${esc(o.name)}</b><div class="small mute">${esc(o.meta)}</div></div><div class="row"><span class="score" style="font-size:22px">${pairScore(S.acct,o.id).total}</span><button class="btn sm" data-do="nav" data-v="discover">Review</button></div></div>`).join('') : '<div class="mute">You have reviewed every profile. Open Discover to revisit passed profiles.</div>'}</div></div>
+  <div class="card" style="margin-top:14px"><h3>Interest received</h3><div class="list" style="margin-top:8px">${inc.length ? inc.map(o => `<div><div><b>${esc(o.name)}</b><div class="small mute">Score ${pairScore(S.acct,o.id).total} · ${esc(o.meta)}</div></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('') : '<div class="mute small">Nothing waiting. When the other side connects with you, it appears here.</div>'}</div></div>
+  <div class="card" style="margin-top:14px"><h3>Active projects</h3><div class="list" style="margin-top:8px">${mt.length ? mt.map(x => { const o = byId(x.key.split('|').find(i=>i!==S.acct)); return `<div><div><b>${esc(m.name)} × ${esc(o.name)}</b><div class="small mute">Shared workspace · ${wsOf(x.key).concept?'concept drafted':'brief open'}</div></div><button class="btn sm pri" data-do="ws" data-v="${x.key}">Open workspace</button></div>`; }).join('') : '<div class="mute small">No project yet. A workspace opens after a mutual match.</div>'}</div></div>`;
+}
+
+function vDiscover(){
+  const q = queue(), c = q[0], a = myAct();
+  const passed = others().filter(o => a[o.id]==='pass');
+  let h = `<div class="row"><h2>Discover</h2><span class="sp"></span><span class="small mute">${q.length} left · ← pass · → connect · S save · Z undo · A analysis</span></div>`;
+  if (!c){
+    h += `<div class="card" style="margin-top:16px;text-align:center"><h3>You're all caught up</h3><p class="mute">No new profiles in the queue.</p>${passed.length?`<button class="btn" data-do="resetpass">Show ${passed.length} passed profile${passed.length>1?'s':''} again</button>`:''}</div>`;
+  } else {
+    const sc = pairScore(S.acct, c.id), theyLikeMe = (S.actions[c.id]||{})[S.acct]==='connect';
+    h += `<div class="card" id="card" style="margin-top:16px">
+      <div class="art" style="${artVars(c)};min-height:130px;margin-bottom:16px;padding:14px"><span class="pill">${c.type==='artist'?'Artist':'Brand'}</span><span class="mono">${mono(c)}</span></div>
+      <div class="row" style="gap:18px;align-items:flex-start"><div style="flex:1;min-width:200px">
+        <div class="row"><span class="badge">${c.type}</span>${theyLikeMe?'<span class="badge lime">Already interested in you</span>':''}<span class="badge warn">Synthetic</span></div>
+        <h1 style="font-size:34px;margin:10px 0 2px">${esc(c.name)}</h1><div class="mute small">${esc(c.meta)}</div>
+        <p style="margin:12px 0">${esc(c.bio)}</p>
+        <div class="small mute">Why it fits</div>
+        <div>${tags(c.type==='artist'?c.interests:c.interests, sc.parts[0].shared)}</div>
+        <div class="small mute" style="margin-top:8px">Strongest: ${esc(sc.strongest.label)} (${Math.round(sc.strongest.v*100)}) · Weakest: ${esc(sc.weakest.label)} (${Math.round(sc.weakest.v*100)})</div>
+      </div><div style="text-align:center">${scoreRing(sc.total,120)}<div class="small mute">Compatibility<br>Confidence: <b style="color:var(--ink)">${sc.confidence}</b></div></div></div>
+      <div style="margin-top:14px">${breakdown(sc, S.analysis)}</div>
+      ${S.analysis ? `<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' — excluded from the score; the remaining criteria are re-weighted ('+sc.coverage+'% of the weighting is covered).' : 'none'}</div>
+      <div class="small mute" style="margin-top:8px">Compatibility is not consent, and not a probability of success. Scores are calculated from structured synthetic inputs using the proposed weighting.</div>` : ''}
+      <div class="acts">
+        <button class="btn" data-do="act" data-k="pass" data-v="${c.id}">✕ Pass</button>
+        <button class="btn" data-do="act" data-k="save" data-v="${c.id}">★ Save</button>
+        <button class="btn" data-do="undo">↶ Undo</button>
+        <button class="btn" data-do="analysis">${S.analysis?'Hide':'View'} analysis</button>
+        <button class="btn pri" data-do="act" data-k="connect" data-v="${c.id}">Connect ✓</button></div></div>`;
+  }
+  const saved = others().filter(o => a[o.id]==='save');
+  if (saved.length) h += `<div class="card" style="margin-top:14px"><h3>Shortlist</h3><div class="list" style="margin-top:8px">${saved.map(o => `<div><div><b>${esc(o.name)}</b> <span class="score">${pairScore(S.acct,o.id).total}</span></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('')}</div></div>`;
+  return h;
+}
+
+function vMatches(){
+  const mt = myMatches();
+  return `<h2>Matches</h2><p class="mute">A match exists only when both sides chose Connect.</p><div class="grid" style="margin-top:14px">${mt.length ? mt.map(x => { const o = byId(x.key.split('|').find(i=>i!==S.acct)), sc = pairScore(S.acct,o.id); return `<div class="card row"><div style="flex:1"><h3>${esc(o.name)}</h3><div class="mute small">${esc(o.meta)}</div></div>${scoreRing(sc.total,64)}<button class="btn pri" data-do="ws" data-v="${x.key}">Open workspace</button></div>`; }).join('') : '<div class="card mute">No mutual matches yet. Connect with someone in Discover, then switch to their account and connect back.</div>'}</div>`;
+}
+function vInbox(){
+  const n = S.notes.filter(x => x.to === S.acct).sort((a,b)=>b.at-a.at);
+  return `<h2>Inbox</h2><div class="card list" style="margin-top:14px">${n.length ? n.map(x => `<div><div>${esc(x.text)}<div class="small mute">${new Date(x.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div></div>${x.link?`<button class="btn sm" data-do="${x.link.startsWith('ws:')?'ws':'nav'}" data-v="${x.link.replace('ws:','')}">Open</button>`:''}</div>`).join('') : '<div class="mute">No notifications yet.</div>'}</div>`;
+}
+function vProfile(){
+  const m = me();
+  let h = `<div class="art" style="${artVars(m)};min-height:140px"></div><div class="row" style="margin:-34px 0 0 18px;position:relative;z-index:2;align-items:flex-end"><div class="avatar" style="${artVars(m)};width:92px;height:92px;font-size:32px">${mono(m)}</div><div style="padding-bottom:6px"><div class="row"><h2>${esc(m.name)}</h2><span class="badge warn">Synthetic profile</span></div><div class="mute small">${esc(m.meta)}</div></div></div><div class="card" style="margin-top:14px"><p>${esc(m.bio)}</p>
+  <div class="small mute">Audience / target</div><p>${m.age[0]}–${m.age[1]} · ${m.regions.map(r=>REGION_LABEL[r]).join(', ')} · spending power ${SPEND_LABEL[m.spend]}</p>
+  <div class="small mute">Interests</div><div>${tags(m.interests)}</div><div class="small mute" style="margin-top:8px">Identity</div><div>${tags(m.identity)}</div>
+  <div class="small mute" style="margin-top:8px">Platforms</div><div>${m.platforms?tags(m.platforms):'<span class="badge warn">Not provided — content fit excluded from scores</span>'}</div></div>`;
+  if (m.type==='brand') h += `<div class="card list" style="margin-top:14px"><h3>Catalogue (fictional prices)</h3>${m.catalogue.map(p=>`<div><span>${esc(p[1])}</span><b>${money(p[2])}</b></div>`).join('')}</div>`;
+  return h;
+}
+
+function vWs(key){
+  const w = wsOf(key), [x,y] = key.split('|'), a = byId(x), b = byId(y), brand = a.type==='brand'?a:b, artist = a.type==='artist'?a:b;
+  const role = me().type;
+  const T = [['brief','Brief'],['pkg','PR package'],['concept','Concept & preview'],['msgs','Messages']];
+  let h = `<div class="row"><h2>${esc(brand.name)} × ${esc(artist.name)}</h2><span class="badge lime">Shared workspace</span></div>
+  <div class="tabs">${T.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-do="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if (S.tab==='brief'){
+    const sc = pairScore(brand.id, artist.id);
+    h += `<div class="grid g2"><div class="card"><h3>Campaign brief</h3>
+      ${[['objective','Objective'],['budget','Budget'],['deliverables','Deliverables'],['dates','Dates']].map(f=>`<label class="small mute">${f[1]}</label><textarea data-bind="brief.${f[0]}" data-key="${key}" rows="2">${esc(w.brief[f[0]])}</textarea>`).join('')}</div>
+      <div class="card"><h3>Why this match</h3><div class="row" style="margin:8px 0">${scoreRing(sc.total,84)}<div class="small mute">Confidence ${sc.confidence}<br>${sc.coverage}% of weighting covered</div></div>${breakdown(sc,true)}</div></div>`;
+  }
+  if (S.tab==='pkg'){
+    const items = w.pkg.items, total = brand.catalogue.reduce((s,p)=>s+(items[p[0]]||0)*p[2],0), bud = Math.round(w.pkg.budget*100), over = total > bud;
+    h += `<div class="grid g2"><div class="card"><h3>${esc(brand.name)} catalogue</h3><div class="list" style="margin-top:6px">${brand.catalogue.map(p=>`<div><div>${esc(p[1])}<div class="small mute">${money(p[2])}</div></div><div class="qty"><button data-do="qty" data-v="${p[0]}" data-d="-1" aria-label="Remove one ${esc(p[1])}">−</button><b>${items[p[0]]||0}</b><button data-do="qty" data-v="${p[0]}" data-d="1" aria-label="Add one ${esc(p[1])}">+</button></div></div>`).join('')}</div></div>
+    <div class="card"><h3>Package</h3>
+      <label class="small mute">Budget (retail value, €)</label><input type="number" min="0" step="5" value="${w.pkg.budget}" data-bind="pkg.budget" data-key="${key}" style="width:140px">
+      <div class="list" style="margin-top:10px">${brand.catalogue.filter(p=>items[p[0]]).map(p=>`<div><span>${items[p[0]]} × ${esc(p[1])}</span><b>${money(items[p[0]]*p[2])}</b></div>`).join('')||'<div class="mute small">No products selected.</div>'}</div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><b>Total retail value</b><b class="score" style="font-size:24px">${money(total)}</b></div>
+      <div class="small ${over?'':'mute'}" style="color:${over?'var(--bad)':'var(--mute)'}">${over?`Over budget by ${money(total-bud)}.`:`${money(bud-total)} remaining in budget.`} Fictional catalogue prices; shipping and campaign fees excluded.</div>
+      <div class="row" style="margin-top:12px">${SAMPLE_PKG[key]?`<button class="btn sm" data-do="sample">Load suggested package</button>`:''}<button class="btn sm" data-do="clearpkg">Clear</button></div>
+      <div class="row" style="margin-top:14px">${apprBtns(w.pkg.ok,'pkgok',role)}</div>
+      ${w.pkg.ok.brand&&w.pkg.ok.artist?'<div class="badge lime" style="margin-top:10px">Approved by both sides</div>':''}
+    </div></div>`;
+  }
+  if (S.tab==='concept'){
+    const c = w.concept;
+    h += `<div class="card"><div class="row"><h3>Campaign concept</h3><span class="sp"></span><button class="btn pri" data-do="gen">${c?'Regenerate':'Generate concept'}</button></div>
+    <p class="small mute">Demo generator: builds the concept from the brief and package with fixed templates. It does not call a live AI service and does not publish anything.</p></div>`;
+    if (c) h += `<div class="grid g2" style="margin-top:14px"><div class="card"><span class="badge">Concept</span><h2 style="margin:8px 0">${esc(c.title)}</h2><p>${esc(c.logline)}</p>
+      <div class="small mute">Storyboard</div><ol style="padding-left:18px;margin:6px 0">${c.beats.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+      <div class="small mute" style="margin-top:10px">Draft caption (editable)</div><textarea data-bind="concept.caption" data-key="${key}" rows="4">${esc(c.caption)}</textarea>
+      <div class="row" style="margin-top:12px">${apprBtns(w.cok,'cok',role)}</div>
+      ${w.cok.brand&&w.cok.artist?`<div style="margin-top:12px"><label class="small mute">Planned date</label> <input type="date" id="schedDate" value="${w.sched?w.sched.date:''}"> <button class="btn pri sm" data-do="sched">Schedule draft</button></div>`:'<div class="small mute" style="margin-top:10px">Both sides must approve before the draft can be scheduled.</div>'}
+      ${w.sched?`<div class="badge warn" style="margin-top:10px">Scheduled draft · ${esc(w.sched.date)} · not published</div>`:''}</div>
+      <div class="card"><span class="badge">Preview · vertical Reel</span><div class="phone" style="margin-top:12px"><div class="small mute">${esc(brand.name)} × ${esc(artist.name)}</div><div><div class="disp" style="font-size:24px;line-height:1.05;color:var(--acc)">${esc(c.title)}</div><div class="small" style="margin-top:8px">${esc(c.hero)}</div></div><div class="small"><div class="badge" style="margin-bottom:6px">Paid partnership</div><div>${esc(w.concept.caption).slice(0,120)}…</div></div></div><p class="small mute" style="text-align:center">Preview only. Live publishing needs platform-specific authorization.</p></div></div>`;
+  }
+  if (S.tab==='msgs'){
+    h += `<div class="card"><div style="min-height:140px">${w.msgs.length?w.msgs.map(m=>`<div class="msg ${m.from===S.acct?'me':''}"><div class="small mute">${esc(byId(m.from).name)}</div>${esc(m.text)}</div>`).join(''):'<div class="mute small">No messages yet.</div>'}</div>
+    <div class="row" style="margin-top:12px"><input id="msgIn" placeholder="Write a message as ${esc(me().name)}" style="flex:1;min-width:180px"><button class="btn pri" data-do="send">Send</button></div></div>`;
+  }
+  return h;
+}
+function vCelebrate(key){
+  const o = byId(key.split('|').find(i=>i!==S.acct)), m = me(), sc = pairScore(S.acct,o.id);
+  return `<div class="ov" role="dialog" aria-label="Mutual match"><div class="ovbox"><div class="mute">✦ It's a</div><h1>Mutual <em>Match!</em></h1><p class="mute">You and ${esc(o.name)} are both interested in collaborating.</p>
+  <div class="row" style="justify-content:center;gap:0;margin:26px 0 30px"><div class="art" style="${artVars(m)};width:200px;height:180px;padding:12px;transform:rotate(-5deg);text-align:left"><span class="pill">${m.type==='artist'?'Artist':'Brand'}</span><b class="disp" style="position:absolute;left:14px;bottom:12px;z-index:2">${esc(m.name)}</b></div><div class="heart">♥</div><div class="art" style="${artVars(o)};width:200px;height:180px;padding:12px;transform:rotate(5deg);text-align:left"><span class="pill">${o.type==='artist'?'Artist':'Brand'}</span><b class="disp" style="position:absolute;left:14px;bottom:12px;z-index:2">${esc(o.name)}</b></div></div>
+  <div class="row" style="justify-content:center"><span class="badge lime">${sc.total} compatibility (calculated)</span><span class="badge">${sc.confidence} confidence</span></div>
+  <div class="row" style="justify-content:center;margin-top:20px"><button class="btn pri" data-do="cel" data-v="msgs">Send a message</button><button class="btn" data-do="cel" data-v="brief">Start a collaboration</button></div>
+  <p style="margin-top:14px"><button class="btn sm" data-do="cel" data-v="close">Continue</button></p></div></div>`;
+}
+function apprBtns(ok, kind, role){
+  return ['brand','artist'].map(r => `<button class="btn sm ${ok[r]?'pri':''}" ${role!==r?'disabled':''} data-do="${kind}" data-v="${r}">${ok[r]?'✓ ':''}${r==='brand'?'Brand':'Artist'} approval</button>`).join('');
+}
+
+function insights(){
+  const f = S.flags, mt = myMatches();
+  const steps = [
+   ['Brand login', S.acct && me().type==='brand' || f.wasBrand],
+   ['Discover an artist', f.discovered],
+   ['Inspect the calculated score', f.analysis],
+   ['Switch to the artist account and Connect', f.artistConnected],
+   ['Mutual match', Object.keys(S.matches).length>0],
+   ['Open the workspace', f.ws],
+   ['Build a PR package', f.pkg],
+   ['Generate concept and preview', f.concept]];
+  let h = `<h3>Demo path</h3><div style="margin-top:8px">${steps.map(s=>`<div class="chk ${s[1]?'done':''}"><span class="dot"></span><span>${s[0]}</span></div>`).join('')}</div>`;
+  if (S.view==='discover' && queue()[0]){
+    const c = queue()[0];
+    h += `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>${esc(c.name)}</h3><div class="small mute" style="margin:4px 0 8px">Profile details</div><div class="small">${c.age[0]}–${c.age[1]} · ${c.regions.map(r=>REGION_LABEL[r]).join(', ')}</div><div class="small mute" style="margin-top:8px">Identity</div>${tags(c.identity, pairScore(S.acct,c.id).parts[2].shared)}
+    ${c.catalogue?`<div class="small mute" style="margin-top:8px">Catalogue</div>${c.catalogue.map(p=>`<div class="small row" style="justify-content:space-between"><span>${esc(p[1])}</span><span>${money(p[2])}</span></div>`).join('')}`:''}`;
+  }
+  h += `<p class="small mute" style="margin-top:18px">All identities, prices and audience data are synthetic. Scores use the proposed weighting (30/20/20/15/10/5) and are calculated, not hardcoded.</p>`;
+  return h;
+}
+
+function shell(content, ins){
+  const nav = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Inbox'],['profile','Profile']];
+  const unread = S.notes.filter(n=>n.to===S.acct).length;
+  const navHtml = nav.map(n=>`<button class="${S.view===n[0]||(n[0]==='matches'&&S.view.startsWith('ws:'))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0])}${n[1]}${n[0]==='inbox'&&unread?` (${unread})`:''}</button>`).join('');
+  return `<header class="top"><div class="logo">MATCHD<i>.</i></div><span class="badge warn">Synthetic demo</span><span class="sp"></span>
+  <label class="small mute" for="sw">Account</label><select id="sw" data-sel="acct">${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>`<optgroup label="${g[0]}">${g[1].map(o=>`<option value="${o.id}" ${o.id===S.acct?'selected':''}>${esc(o.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <button class="btn sm" data-do="theme">Light / dark</button><button class="btn sm" data-do="logout">Sign out</button><button class="btn sm" data-do="reset" title="Clear all demo state">Reset demo</button></header>
+  <div class="app ${ins?'has-ins':''}"><nav class="side" aria-label="Main">${navHtml}</nav><main>${content}</main>${ins?`<aside class="ins" aria-label="Insights">${ins}</aside>`:''}</div><nav class="bottom" aria-label="Main">${navHtml}</nav>`;
+}
+
+function render(){
+  const root = $('#root');
+  if (!S.acct){ root.innerHTML = vLanding(); return; }
+  const v = S.view; let c;
+  if (v==='home') c = vHome(); else if (v==='discover') c = vDiscover(); else if (v==='matches') c = vMatches();
+  else if (v==='inbox') c = vInbox(); else if (v==='profile') c = vProfile(); else if (v.startsWith('ws:')) c = vWs(v.slice(3)); else c = vHome();
+  // flags
+  if (me().type==='brand') S.flags.wasBrand = true;
+  if (v==='discover') S.flags.discovered = true;
+  if (S.analysis) S.flags.analysis = true;
+  if (Object.values(S.matches).length && me().type==='artist') S.flags.artistConnected = true;
+  if (v.startsWith('ws:')){ S.flags.ws = true; const w = S.ws[v.slice(3)]; if (w && Object.keys(w.pkg.items).length) S.flags.pkg = true; if (w && w.concept) S.flags.concept = true; }
+  root.innerHTML = shell(c, S.acct ? insights() : '') + (S.celebrate && S.matches[S.celebrate] ? vCelebrate(S.celebrate) : '');
+  wireCard(); save();
+}
+
+/* ---------- concept templates (no live AI call) ---------- */
+function makeConcept(key){
+  const w = wsOf(key), [x,y] = key.split('|'), a = byId(x), b = byId(y), brand = a.type==='brand'?a:b, artist = a.type==='artist'?a:b;
+  const sel = brand.catalogue.filter(p => w.pkg.items[p[0]]).sort((p,q)=>q[2]-p[2]), hero = (sel[0] || [...brand.catalogue].sort((p,q)=>q[2]-p[2])[0])[1];
+  if (brand.id==='offhours' && artist.id==='milarouge') return {title:'Last Train Home', hero:'Hero product: technical jacket, styled naturally.',
+    logline:'A short fashion film following Mila Rouge after a studio session, as she crosses the city to catch the last train home.',
+    beats:['Studio door closes; Mila steps into the night wearing the technical jacket.','Empty platform: the hoodie layered underneath, the silver accessory catching the light.','On the train: crossbody bag, notebook, lyric fragments over original music.','Final frame: OFFHOURS lockup and paid-partnership disclosure.'],
+    caption:'After the session, the city is quiet. Last Train Home — wearing the OFFHOURS technical jacket. #ad #paidpartnership'};
+  return {title:`${artist.name.split(' ')[0][0]+artist.name.split(' ')[0].slice(1).toLowerCase()} After Dark`, hero:`Hero product: ${hero}.`,
+    logline:`A short vertical film where ${artist.name} uses ${brand.name}'s ${hero.toLowerCase()} in a real moment of their creative routine, in the artist's own voice.`,
+    beats:[`Open on ${artist.name} in a familiar setting (${artist.meta.split(' · ')[1]}).`,`${hero} appears naturally in use — no scripted endorsement.`,'Short original audio clip; lyrics and music owned by the artist.',`End card: ${brand.name} lockup and paid-partnership disclosure.`],
+    caption:`${artist.name} × ${brand.name}. Real use, real routine. #ad #paidpartnership`};
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-do]'); if (!t) return;
+  const d = t.dataset, k = S.view.startsWith('ws:') ? S.view.slice(3) : null, w = k ? wsOf(k) : null;
+  switch(d.do){
+    case 'theme': setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); return;
+    case 'cel': { const key = S.celebrate; S.celebrate = null; if (d.v!=='close'){ S.view = 'ws:'+key; S.tab = d.v; } break; }
+    case 'role': S.role = d.v || null; break;
+    case 'login': S.acct = d.v; S.view = 'home'; break;
+    case 'logout': S.acct = null; S.role = null; break;
+    case 'nav': S.view = d.v; S.analysis = false; break;
+    case 'act': doAction(d.k, d.v); return;
+    case 'undo': undo(); return;
+    case 'analysis': S.analysis = !S.analysis; break;
+    case 'resetpass': { const a = myAct(); Object.keys(a).forEach(i => { if (a[i]==='pass') delete a[i]; }); break; }
+    case 'ws': S.view = 'ws:'+d.v; S.tab = 'brief'; break;
+    case 'tab': S.tab = d.v; break;
+    case 'qty': { const it = w.pkg.items; it[d.v] = Math.max(0, (it[d.v]||0) + Number(d.d)); if(!it[d.v]) delete it[d.v]; w.pkg.ok = {brand:false,artist:false}; break; }
+    case 'sample': w.pkg.items = {...SAMPLE_PKG[k]}; w.pkg.ok = {brand:false,artist:false}; break;
+    case 'clearpkg': w.pkg.items = {}; w.pkg.ok = {brand:false,artist:false}; break;
+    case 'pkgok': w.pkg.ok[d.v] = !w.pkg.ok[d.v]; break;
+    case 'cok': w.cok[d.v] = !w.cok[d.v]; break;
+    case 'gen': w.concept = makeConcept(k); w.cok = {brand:false,artist:false}; w.sched = null; toast('Concept drafted from the brief and package'); break;
+    case 'sched': { const v = $('#schedDate').value; if (!v) return toast('Pick a date first'); w.sched = {date:v}; toast('Draft scheduled (not published)'); break; }
+    case 'send': { const i = $('#msgIn'); if (!i.value.trim()) return; w.msgs.push({from:S.acct, text:i.value.trim().slice(0,500)}); const other = k.split('|').find(z=>z!==S.acct); note(other, `New message from ${me().name}.`, 'ws:'+k); break; }
+    case 'reset': if (!confirm('Clear all demo state?')) return; S = fresh(); break;
+  }
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.sel === 'acct'){ S.acct = t.value; if (S.view.startsWith('ws:') && !S.view.slice(3).split('|').includes(S.acct)) S.view = 'home'; S.analysis = false; render(); return; }
+  if (t.dataset.bind){
+    const w = wsOf(t.dataset.key), [g, f] = t.dataset.bind.split('.');
+    if (g==='brief') w.brief[f] = t.value; else if (g==='pkg'){ w.pkg.budget = Math.max(0, Number(t.value)||0); w.pkg.ok = {brand:false,artist:false}; } else if (g==='concept' && w.concept){ w.concept.caption = t.value; w.cok = {brand:false,artist:false}; }
+    render();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!S.acct || S.view!=='discover') return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const c = queue()[0], k = e.key.toLowerCase();
+  if (k==='z'){ undo(); return; }
+  if (k==='a'){ S.analysis = !S.analysis; render(); return; }
+  if (!c) return;
+  if (k==='arrowleft') doAction('pass', c.id); else if (k==='arrowright') doAction('connect', c.id); else if (k==='s') doAction('save', c.id);
+});
+function wireCard(){
+  const el = $('#card'); if (!el) return;
+  let x0 = null;
+  el.addEventListener('pointerdown', e => { if (e.target.closest('button,textarea,input')) return; x0 = e.clientX; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (x0==null) return; const dx = e.clientX - x0; el.style.transition='none'; el.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`; });
+  el.addEventListener('pointerup', e => { if (x0==null) return; const dx = e.clientX - x0; x0 = null; el.style.transition=''; el.style.transform='';
+    const c = queue()[0]; if (!c) return; if (dx > 110) doAction('connect', c.id); else if (dx < -110) doAction('pass', c.id); });
+}
+render();
+</script>
+</body>
+</html>
