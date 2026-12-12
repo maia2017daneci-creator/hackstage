@@ -153,6 +153,48 @@ html[data-theme=dark] .dinfo{background:rgba(42,37,64,.95);color:#F3F0FA}
  .top{padding:10px 14px;flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- reference polish: soft clouds, glass, photo-like cards ---- */
+html:not([data-theme=dark]) body{background:radial-gradient(900px 560px at 88% -6%,#E7DAF7 0,transparent 62%),radial-gradient(820px 600px at 6% 104%,#F7DCEA 0,transparent 62%),radial-gradient(760px 520px at 58% 58%,#E3E4FB 0,transparent 66%),#FBF7F9;background-attachment:fixed}
+html[data-theme=dark] body{background:radial-gradient(900px 560px at 88% -6%,#3A2F63 0,transparent 62%),radial-gradient(760px 560px at 6% 104%,#4A2C55 0,transparent 62%),#1E1A2C;background-attachment:fixed}
+.top{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme=dark] .top{background:rgba(30,26,44,.6)}
+nav.side{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme=dark] nav.side{background:rgba(25,21,38,.55)}
+nav.side button.on{background:linear-gradient(135deg,rgba(185,169,242,.45),rgba(185,169,242,.22))}
+.promo{margin-top:auto;border-radius:22px;padding:18px 16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;color:#2A2540;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;line-height:1.15;cursor:pointer;background:radial-gradient(120px 90px at 70% 20%,rgba(255,255,255,.85),transparent 70%),radial-gradient(140px 100px at 20% 90%,rgba(255,255,255,.7),transparent 70%),linear-gradient(160deg,#C9BBFA,#F2C9E0)}
+.promo i{align-self:flex-end;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;box-shadow:0 4px 12px rgba(80,60,140,.2)}
+.bell{position:relative;background:none;border:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.bell .ico{margin:0}
+.bell .dotb{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(135deg,var(--a1),var(--a2));border:2px solid #fff;box-shadow:0 2px 8px rgba(80,60,140,.25)}
+.seg button{border:0;background:none;padding:10px 26px;border-radius:99px;color:var(--mute);font-weight:600}
+.seg button.on{background:linear-gradient(135deg,#A996F2,#7C68D6);color:#fff;box-shadow:0 4px 12px rgba(124,104,214,.35)}
+.seg{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}
+.chip{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme=dark] .chip{background:rgba(42,37,64,.6)}
+.dback{background:linear-gradient(160deg,rgba(185,169,242,.6),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 14px 30px rgba(120,100,200,.18);border:1px solid rgba(255,255,255,.7)}
+.dback.b1{opacity:.9}.dback.b2{opacity:.7}
+.dcard{border:3px solid rgba(255,255,255,.75)}
+.pho{position:absolute;inset:0;border-radius:0;min-height:0;background:radial-gradient(260px 160px at 18% 22%,rgba(255,255,255,.55),transparent 70%),radial-gradient(300px 140px at 80% 36%,rgba(255,226,236,.55),transparent 70%),radial-gradient(240px 120px at 40% 52%,rgba(255,255,255,.35),transparent 70%),linear-gradient(175deg,var(--a2) 0%,#F3C6D8 38%,var(--a1) 100%)}
+.pho:after{background:linear-gradient(to top,rgba(30,20,60,.35),transparent 55%);z-index:2}
+.pho .sil{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.pho:before{content:"";position:absolute;inset:0;z-index:3;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dinfo{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:26px}
+.dscore{background:linear-gradient(145deg,#C7B8FA,#9A84EE);color:#fff;border:1px solid rgba(255,255,255,.6)}
+.vf{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#8E7CE0;color:#fff;vertical-align:4px;margin-left:4px}
+.vf .ico{width:12px;height:12px;margin:0;stroke-width:2.6}
+.mi{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85)}
+html[data-theme=dark] .mi{background:rgba(42,37,64,.74);border-color:var(--line)}
+.mi .bar i{background:linear-gradient(90deg,#C4B5F8,#7C68D6)}
+.rb{background:rgba(255,255,255,.85)}
+.rb.big{background:linear-gradient(145deg,#A996F2,#7C68D6)}
+.btn.pri{background:linear-gradient(135deg,#A996F2,#7C68D6)}
+.idea{background:rgba(124,104,214,.10);border:1px solid rgba(124,104,214,.10)}
+.rb:disabled,.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:760px){.bell,.av{display:none}.promo{display:none}}
+@media (max-width:1000px){.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid>*{min-width:0}.stage{max-width:100%;padding:0 22px}.dback{left:22px;right:22px}.dcard{transform:rotate(-2deg)}}
+@media (max-width:480px){.dname{font-size:23px}.dscore{width:66px;height:66px}.dscore b{font-size:20px}.rbs{gap:16px}.dhead{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -297,6 +339,7 @@ function wsOf(key){
   return S.ws[key];
 }
 function doAction(kind, targetId){
+  if (kind === 'connect' && byId(targetId).type === me().type){ toast('Matches are made between artists and brands.'); return; }
   const meId = S.acct, a = myAct(), prev = a[targetId];
   const entry = {target:targetId, prev, noteIdx:null, matchKey:null};
   a[targetId] = kind;
@@ -344,7 +387,7 @@ function breakdown(sc, full){
 const ART = {saintvero:['#8E7CE0','#E7A7D0'],kilobanks:['#5E6FD8','#9DB7F0'],milarouge:['#9B7BE0','#F0A9C8'],drewstatic:['#6E8BE8','#B79BF0'],nicosantosjr:['#C48BE0','#F3B3A6'],offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
 const artVars = o => `--a1:${ART[o.id][0]};--a2:${ART[o.id][1]}`;
 const mono = o => o.name.replace(/[^A-Z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2);
-const ICONS = {home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',inbox:'<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',dot:'<circle cx="12" cy="12" r="4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ICONS = {home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',inbox:'<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',dot:'<circle cx="12" cy="12" r="4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 function setTheme(t){ document.documentElement.setAttribute('data-theme', t); try{ localStorage.setItem('matchd-theme', t); }catch(e){} }
 try{ setTheme(localStorage.getItem('matchd-theme') || 'light'); }catch(e){ setTheme('light'); }
@@ -383,57 +426,74 @@ function vHome(){
 }
 
 const rate = v => v>=.8?'Excellent':v>=.65?'Strong':v>=.5?'Good':'Moderate';
+const COLLAB_MAP = {streetwear:'Capsule collection','luxury fashion':'Capsule collection',fashion:'Capsule collection',sneakers:'Sneaker drop','music production':'Music video placement','hip-hop':'Music video placement',nightlife:'Event activation',dancing:'Event activation',festivals:'Event activation',travel:'Event activation',gaming:'Livestream / gaming drop',technology:'Livestream / gaming drop',streaming:'Livestream / gaming drop','content creation':'Paid-partnership series',beauty:'Limited edition',photography:'Visual campaign','digital art':'Visual campaign',fitness:'Ambassador deal',football:'Ambassador deal'};
+function collabs(c){ const u = []; c.interests.forEach(i => { const k = COLLAB_MAP[i]; if (k && !u.includes(k)) u.push(k); }); ['Paid-partnership series','Short film'].forEach(k => { if (u.length < 2 && !u.includes(k)) u.push(k); }); return u.slice(0,3); }
+const sideType = () => (others()[0] ? others()[0].type : 'artist');
+const peersOf = () => (me().type==='brand' ? BRANDS : ARTISTS).filter(o => o.id !== S.acct);
+const dType = () => S.dt || sideType();
+const isPeer = () => dType() !== sideType();
+const dPool = () => isPeer() ? peersOf() : others();
+const allProfiles = () => [...ARTISTS, ...BRANDS].filter(o => o.id !== S.acct);
+function peerScore(c){
+  const m = me(), i = coverage(m.interests, c.interests), r = coverage(m.regions, c.regions, x => REGION_LABEL[x]), d = coverage(m.identity, c.identity);
+  return {total:Math.round((i.v*.4 + d.v*.3 + r.v*.3)*100), confidence:'n/a', coverage:100, missing:[], parts:[{label:'Shared interests',v:i.v,shared:i.shared},{label:'Shared markets',v:r.v,shared:r.shared},{label:'Shared identity',v:d.v,shared:d.shared}]};
+}
+const scoreOf = o => o.type === sideType() ? pairScore(S.acct, o.id).total : peerScore(o).total;
+function queueD(){
+  const a = myAct(), p = dPool().filter(o => !a[o.id]);
+  return isPeer() ? p.sort((x,y) => peerScore(y).total - peerScore(x).total) : p.sort((x,y) => pairScore(S.acct,y.id).total - pairScore(S.acct,x.id).total);
+}
 function dq(){
   const f = S.filt = S.filt || {};
-  return queue().filter(o => (!f.g || o.interests.includes(f.g)) && (!f.l || o.regions.includes(f.l)) && (!f.a || o.identity.includes(f.a)));
+  return queueD().filter(o => (!f.g || o.interests.includes(f.g)) && (!f.l || o.regions.includes(f.l)) && (!f.a || o.identity.includes(f.a)) && (!f.c || collabs(o).includes(f.c)));
+}
+function sil(c){
+  if (c.type === 'artist') return '<svg class="sil" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2250" stop-opacity=".78"/><stop offset="1" stop-color="#1A1438" stop-opacity=".9"/></linearGradient></defs><g fill="url(#jk)"><path d="M20 430C26 350 70 312 138 296l38-14h58l38 14c70 16 112 54 118 134z"/><circle cx="154" cy="122" r="32"/><circle cx="188" cy="98" r="36"/><circle cx="228" cy="104" r="34"/><circle cx="254" cy="140" r="30"/><circle cx="142" cy="158" r="28"/><ellipse cx="210" cy="176" rx="50" ry="66"/><rect x="190" y="226" width="44" height="64" rx="18"/></g><path d="M150 330l36-38M250 330l-36-38" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/><circle cx="262" cy="170" r="22" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/></svg>';
+  return '<svg class="sil" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2250" stop-opacity=".7"/><stop offset="1" stop-color="#1A1438" stop-opacity=".9"/></linearGradient></defs><g fill="url(#bg1)"><rect x="40" y="250" width="92" height="180" rx="10"/><rect x="268" y="214" width="96" height="216" rx="10"/><rect x="132" y="150" width="136" height="200" rx="14"/></g><path d="M166 150c0-44 68-44 68 0" fill="none" stroke="#2B2250" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none"><rect x="132" y="150" width="136" height="200" rx="14"/><path d="M160 210h80M160 232h50"/></g><circle cx="316" cy="108" r="38" fill="#fff" fill-opacity=".22"/></svg>';
 }
 function opts(list, cur, label, fk){
   const u = [...new Set(list)].sort();
   return `<label class="chip ${cur?'on':''}"><select data-sel="filt" data-f="${fk}" aria-label="${label}"><option value="">${label}</option>${u.map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(fk==='l'?REGION_LABEL[x]:x)}</option>`).join('')}</select></label>`;
 }
-function ideas(c){
-  if (c.type==='artist') return ['Capsule collection with '+c.name, 'Music video placement'];
-  const hero = c.catalogue && c.catalogue[0] ? c.catalogue[0][1] : 'a hero product';
-  return ['Short film featuring '+hero, 'Paid-partnership social series'];
-}
+function ideas(c){ return collabs(c).slice(0,2); }
 function vDiscover(){
-  const f = S.filt = S.filt || {}, all = queue(), q = dq(), c = q[0], a = myAct();
-  const passed = others().filter(o => a[o.id]==='pass');
-  const saved = others().filter(o => a[o.id]==='save');
-  const O = others(), tgt = O[0] ? O[0].type : 'artist';
-  const chips = `<div class="chips">${opts(O.flatMap(o=>o.interests), f.g, 'Genre', 'g')}${opts(O.flatMap(o=>o.regions), f.l, 'Location', 'l')}${opts(O.flatMap(o=>o.identity), f.a, 'Audience', 'a')}<button class="chip ${S.showSaved?'on':''}" data-do="showsaved">${ico('save')}Saved${saved.length?` (${saved.length})`:''}</button>${(f.g||f.l||f.a)?'<button class="chip" data-do="clearfilt">Clear filters</button>':''}</div>`;
-  let h = `<div class="dhead"><div><h1 class="dtitle">Discover</h1><p class="mute" style="margin:2px 0 0">Swipe, save or connect with ${tgt}s curated for you.</p></div><div class="seg" title="You are shown the other side of the market"><span class="${tgt==='artist'?'on':''}">Artists</span><span class="${tgt==='brand'?'on':''}">Brands</span></div></div>${chips}`;
+  const f = S.filt = S.filt || {}, all = queueD(), q = dq(), c = q[0], a = myAct();
+  const passed = dPool().filter(o => a[o.id]==='pass');
+  const saved = allProfiles().filter(o => a[o.id]==='save');
+  const O = dPool(), tgt = dType(), peer = isPeer();
+  const chips = `<div class="chips">${opts(O.flatMap(o=>o.interests), f.g, 'Genre', 'g')}${opts(O.flatMap(o=>o.regions), f.l, 'Location', 'l')}${opts(O.flatMap(o=>o.identity), f.a, 'Audience', 'a')}${opts(O.flatMap(o=>collabs(o)), f.c, 'Collab Type', 'c')}<button class="chip ${S.showSaved?'on':''}" data-do="showsaved">${ico('save')}Saved${saved.length?` (${saved.length})`:''}</button>${(f.g||f.l||f.a||f.c)?'<button class="chip" data-do="clearfilt">Clear filters</button>':''}</div>`;
+  let h = `<div class="dhead"><div><h1 class="dtitle">Discover</h1><p class="mute" style="margin:2px 0 0">${peer ? `Browse other ${tgt}s for market context. Matches are made between artists and brands.` : `Swipe, save or connect with ${tgt}s curated for you.`}</p></div><div class="seg" role="group" aria-label="Browse"><button class="${tgt==='artist'?'on':''}" data-do="dtype" data-v="artist">Artists</button><button class="${tgt==='brand'?'on':''}" data-do="dtype" data-v="brand">Brands</button></div></div>${chips}`;
   let left, right = '';
   if (!c){
     left = `<div class="card" style="text-align:center;margin-top:24px"><h3>${all.length?'No profiles match these filters':"You're all caught up"}</h3><p class="mute">${all.length?'Try clearing a filter.':'No new profiles in the queue.'}</p>${all.length?'<button class="btn" data-do="clearfilt">Clear filters</button>':''}${(!all.length&&passed.length)?`<button class="btn" data-do="resetpass">Show ${passed.length} passed profile${passed.length>1?'s':''} again</button>`:''}</div>`;
   } else {
-    const sc = pairScore(S.acct, c.id), theyLikeMe = (S.actions[c.id]||{})[S.acct]==='connect', typ = c.type==='artist'?'Artist':'Brand';
+    const sc = peer ? peerScore(c) : pairScore(S.acct, c.id), theyLikeMe = (S.actions[c.id]||{})[S.acct]==='connect', typ = c.type==='artist'?'Artist':'Brand';
     left = `<div class="stage"><div class="dback b1"></div><div class="dback b2"></div><div id="card"><div class="dcard">
-      <div class="art" style="${artVars(c)};position:absolute;inset:0;border-radius:0;min-height:0"><span class="mono" style="font-size:240px;right:20px;top:20px;bottom:auto">${mono(c)}</span></div>
+      <div class="art pho" style="${artVars(c)}">${sil(c)}</div>
       <img class="ph" alt="" src="img/${c.id}.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/${c.id}.jpg'}else{this.remove()}">
       <span class="dtype">${c.type==='artist'?'♪':'◆'} ${typ.toUpperCase()}</span>
       <button class="dsave" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save ${esc(c.name)}">${ico('save')}</button>
-      <div class="dinfo"><div style="flex:1;min-width:0"><div class="dname">${esc(c.name)}</div><div class="small mute">${esc(c.meta)}</div><div style="margin-top:8px">${c.interests.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${theyLikeMe?'<div class="small" style="color:var(--acc);font-weight:600;margin-top:4px">Already interested in you</div>':''}</div><div class="dscore"><b>${sc.total}%</b><span>Match</span></div></div>
+      <div class="dinfo"><div style="flex:1;min-width:0"><div class="dname">${esc(c.name)} <span class="vf" title="Verified profile">${ico('check')}</span></div><div class="small mute">${esc(c.meta)}</div><div style="margin-top:8px">${c.interests.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${theyLikeMe?'<div class="small" style="color:var(--acc);font-weight:600;margin-top:4px">Already interested in you</div>':''}</div><div class="dscore"><b>${sc.total}%</b><span>${peer?'Overlap':'Match'}</span></div></div>
     </div></div></div>
-    <div class="rbs"><div><button class="rb" data-do="act" data-k="pass" data-v="${c.id}" aria-label="Pass">✕</button><small>← Pass</small></div><div><button class="rb" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button><small>Save</small></div><div><button class="rb big" data-do="act" data-k="connect" data-v="${c.id}" aria-label="Connect">♥</button><small>Connect →</small></div></div>
+    <div class="rbs"><div><button class="rb" data-do="act" data-k="pass" data-v="${c.id}" aria-label="Pass">✕</button><small>← Pass</small></div><div><button class="rb" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button><small>Save</small></div><div><button class="rb big" data-do="act" data-k="connect" data-v="${c.id}" aria-label="Connect" ${peer?'disabled title="Matches are made between artists and brands"':''}>♥</button><small>Connect →</small></div></div>
     <p style="text-align:center;margin:8px 0 0"><button class="btn sm" data-do="undo">↶ Undo last</button></p>`;
     const tab = S.itab==='about' ? 'about' : 'ins';
     const rows = sc.parts.filter(p=>p.v!=null).slice(0,3).map(p=>`<div class="irow"><span>${ico('dot')}${esc(p.label)}</span><b>${rate(p.v)} · ${Math.round(p.v*100)}%</b></div>`).join('');
     right = `<aside class="mi"><div class="seg2"><button class="${tab==='ins'?'on':''}" data-do="itab" data-v="ins">✦ Match Insights</button><button class="${tab==='about'?'on':''}" data-do="itab" data-v="about">About</button></div>` + (tab==='ins' ? `
-      <div class="small mute" style="margin-top:14px">Compatibility</div><div class="big">${sc.total}%</div><div class="bar" style="height:10px"><i style="width:${sc.total}%"></i></div>
-      <div class="small mute" style="margin-top:6px">Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the weighting covered</div>
+      <div class="small mute" style="margin-top:14px">${peer?'Audience overlap':'Compatibility'}</div><div class="big">${sc.total}%</div><div class="bar" style="height:10px"><i style="width:${sc.total}%"></i></div>
+      <div class="small mute" style="margin-top:6px">${peer ? 'Not a match score: same-side profile shown for context.' : `Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the weighting covered`}</div>
       <div style="margin-top:12px">${rows}</div>
-      <button class="link" data-do="analysis">${S.analysis?'Hide':'View'} full analysis (A)</button>
-      ${S.analysis ? `<div style="margin-top:8px">${breakdown(sc,true)}<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' - excluded; the rest is re-weighted.' : 'none'}</div><div class="small mute" style="margin-top:6px">Compatibility is not consent and not a probability of success. Scores are calculated from synthetic inputs.</div></div>` : ''}
-      <div style="margin-top:14px;font-weight:600">Collaboration ideas</div><div class="small mute" style="margin-bottom:6px">Suggested starting points</div>
-      ${ideas(c).map(i=>`<div class="idea">${esc(i)}</div>`).join('')}`
+      <button class="link" ${peer?'hidden':''} data-do="analysis">${S.analysis?'Hide':'View'} full analysis (A)</button>
+      ${(S.analysis && !peer) ? `<div style="margin-top:8px">${breakdown(sc,true)}<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' - excluded; the rest is re-weighted.' : 'none'}</div><div class="small mute" style="margin-top:6px">Compatibility is not consent and not a probability of success. Scores are calculated from synthetic inputs.</div></div>` : ''}
+      ${peer ? '<div class="small mute" style="margin-top:14px">Shown for market context only. Matches are made between artists and brands.</div>' : '<div style="margin-top:14px;font-weight:600">Collaboration ideas</div><div class="small mute" style="margin-bottom:6px">Suggested starting points</div>'}
+      ${(peer?[]:ideas(c)).map(i=>`<div class="idea">${esc(i)}</div>`).join('')}`
     : `<p style="margin:14px 0 8px">${esc(c.bio)}</p><div class="small mute">Audience</div><div class="small">${c.age[0]}–${c.age[1]} · ${c.regions.map(r=>REGION_LABEL[r]).join(', ')}</div><div class="small mute" style="margin-top:8px">Interests</div>${tags(c.interests, sc.parts[0].shared)}<div class="small mute" style="margin-top:8px">Identity</div>${tags(c.identity, sc.parts[2].shared)}${c.catalogue?`<div class="small mute" style="margin-top:8px">Catalogue (fictional prices)</div>${c.catalogue.map(p=>`<div class="small row" style="justify-content:space-between"><span>${esc(p[1])}</span><span>${money(p[2])}</span></div>`).join('')}`:''}`)
-      + `<div class="row" style="margin-top:16px;flex-wrap:nowrap"><button class="btn pri" style="flex:1;padding:13px" data-do="act" data-k="connect" data-v="${c.id}">➤ Connect</button><button class="btn" style="padding:13px 16px" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button></div>
+      + `<div class="row" style="margin-top:16px;flex-wrap:nowrap"><button class="btn pri" style="flex:1;padding:13px" data-do="act" data-k="connect" data-v="${c.id}" ${peer?'disabled title="Matches are made between artists and brands"':''}>➤ Connect</button><button class="btn" style="padding:13px 16px" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button></div>
       <details style="margin-top:16px"><summary class="small mute" style="cursor:pointer">Demo path</summary>${insights().replace(/<hr[\s\S]*$/,'')}</details></aside>`;
   }
   h += `<div class="dgrid"><div>${left}</div>${right}</div>`;
   if (S.showSaved){
-    h += `<div class="card" style="margin-top:18px"><h3>Shortlist</h3><div class="list" style="margin-top:8px">${saved.length ? saved.map(o => `<div><div><b>${esc(o.name)}</b> <span class="score">${pairScore(S.acct,o.id).total}</span></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('') : '<div class="mute small">Nothing saved yet. Use the bookmark on a card.</div>'}</div></div>`;
+    h += `<div class="card" style="margin-top:18px"><h3>Shortlist</h3><div class="list" style="margin-top:8px">${saved.length ? saved.map(o => `<div><div><b>${esc(o.name)}</b> <span class="score">${scoreOf(o)}</span></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}" ${o.type===me().type?'disabled':''}>Connect</button></div></div>`).join('') : '<div class="mute small">Nothing saved yet. Use the bookmark on a card.</div>'}</div></div>`;
   }
   return h;
 }
@@ -523,8 +583,8 @@ function insights(){
    ['Build a PR package', f.pkg],
    ['Generate concept and preview', f.concept]];
   let h = `<h3>Demo path</h3><div style="margin-top:8px">${steps.map(s=>`<div class="chk ${s[1]?'done':''}"><span class="dot"></span><span>${s[0]}</span></div>`).join('')}</div>`;
-  if (S.view==='discover' && queue()[0]){
-    const c = queue()[0];
+  if (S.view==='discover' && dq()[0]){
+    const c = dq()[0];
     h += `<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>${esc(c.name)}</h3><div class="small mute" style="margin:4px 0 8px">Profile details</div><div class="small">${c.age[0]}–${c.age[1]} · ${c.regions.map(r=>REGION_LABEL[r]).join(', ')}</div><div class="small mute" style="margin-top:8px">Identity</div>${tags(c.identity, pairScore(S.acct,c.id).parts[2].shared)}
     ${c.catalogue?`<div class="small mute" style="margin-top:8px">Catalogue</div>${c.catalogue.map(p=>`<div class="small row" style="justify-content:space-between"><span>${esc(p[1])}</span><span>${money(p[2])}</span></div>`).join('')}`:''}`;
   }
@@ -533,13 +593,13 @@ function insights(){
 }
 
 function shell(content, ins){
-  const nav = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Inbox'],['profile','Profile']];
+  const nav = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['profile','Profile']];
   const unread = S.notes.filter(n=>n.to===S.acct).length;
   const navHtml = nav.map(n=>`<button class="${S.view===n[0]||(n[0]==='matches'&&S.view.startsWith('ws:'))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0])}${n[1]}${n[0]==='inbox'&&unread?` (${unread})`:''}</button>`).join('');
   return `<header class="top"><div class="logo">MATCHD<i>.</i></div><span class="badge warn">Synthetic demo</span><span class="sp"></span>
-  <label class="small mute" for="sw">Account</label><select id="sw" data-sel="acct">${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>`<optgroup label="${g[0]}">${g[1].map(o=>`<option value="${o.id}" ${o.id===S.acct?'selected':''}>${esc(o.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <button class="bell" data-do="nav" data-v="inbox" aria-label="Notifications">${ico('inbox')}${unread?'<i class="dotb"></i>':''}</button><span class="av" style="${artVars(me())}" title="${esc(me().name)}">${mono(me())}</span><label class="small mute" for="sw">Account</label><select id="sw" data-sel="acct">${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>`<optgroup label="${g[0]}">${g[1].map(o=>`<option value="${o.id}" ${o.id===S.acct?'selected':''}>${esc(o.name)}</option>`).join('')}</optgroup>`).join('')}</select>
   <button class="btn sm" data-do="theme">Light / dark</button><button class="btn sm" data-do="logout">Sign out</button><button class="btn sm" data-do="reset" title="Clear all demo state">Reset demo</button></header>
-  <div class="app ${ins?'has-ins':''}"><nav class="side" aria-label="Main">${navHtml}</nav><main>${content}</main>${ins?`<aside class="ins" aria-label="Insights">${ins}</aside>`:''}</div><nav class="bottom" aria-label="Main">${navHtml}</nav>`;
+  <div class="app ${ins?'has-ins':''}"><nav class="side" aria-label="Main">${navHtml}<div class="promo" role="button" tabindex="0" data-do="nav" data-v="discover"><span>From match<br>to campaign.</span><i>→</i></div></nav><main>${content}</main>${ins?`<aside class="ins" aria-label="Insights">${ins}</aside>`:''}</div><nav class="bottom" aria-label="Main">${navHtml}</nav>`;
 }
 
 function render(){
@@ -587,6 +647,7 @@ document.addEventListener('click', e => {
     case 'undo': undo(); return;
     case 'analysis': S.analysis = !S.analysis; break;
     case 'itab': S.itab = d.v; break;
+    case 'dtype': S.dt = d.v; S.filt = {}; S.showSaved = false; break;
     case 'showsaved': S.showSaved = !S.showSaved; break;
     case 'clearfilt': S.filt = {}; break;
     case 'resetpass': { const a = myAct(); Object.keys(a).forEach(i => { if (a[i]==='pass') delete a[i]; }); break; }
@@ -607,7 +668,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.sel === 'filt'){ (S.filt = S.filt||{})[t.dataset.f] = t.value; render(); return; }
-  if (t.dataset.sel === 'acct'){ S.acct = t.value; if (S.view.startsWith('ws:') && !S.view.slice(3).split('|').includes(S.acct)) S.view = 'home'; S.analysis = false; render(); return; }
+  if (t.dataset.sel === 'acct'){ S.acct = t.value; S.dt = null; S.filt = {}; if (S.view.startsWith('ws:') && !S.view.slice(3).split('|').includes(S.acct)) S.view = 'home'; S.analysis = false; render(); return; }
   if (t.dataset.bind){
     const w = wsOf(t.dataset.key), [g, f] = t.dataset.bind.split('.');
     if (g==='brief') w.brief[f] = t.value; else if (g==='pkg'){ w.pkg.budget = Math.max(0, Number(t.value)||0); w.pkg.ok = {brand:false,artist:false}; } else if (g==='concept' && w.concept){ w.concept.caption = t.value; w.cok = {brand:false,artist:false}; }
