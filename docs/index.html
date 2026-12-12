@@ -554,6 +554,27 @@ html[data-theme=dark] .banner{background:linear-gradient(110deg,rgba(30,24,70,.9
 html[data-theme=dark] .chip select{background-color:transparent}
 .mib{padding-bottom:30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 
+/* ---------- proposals, manager overview, sample box ---------- */
+.badge.bad{border-color:var(--bad);color:var(--bad)}
+.trms{display:grid;gap:10px;margin-top:10px}
+.trm{display:block;padding:10px 12px;border-radius:14px;background:var(--panel2)}
+.trm label{display:block;margin-bottom:4px}
+.trm select,.trm textarea{width:100%;min-height:0}
+.trm.chg{background:var(--accsoft);box-shadow:inset 3px 0 0 var(--acc)}
+.trm .was{margin-top:2px;opacity:.75;text-decoration:line-through}
+.pst{border-left:4px solid var(--acc)}
+.tl{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl:first-of-type{border-top:0}
+.tld{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-top:7px}
+.chgl{margin-top:3px;color:var(--mute)}
+.mbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:0 0 12px;border-radius:16px;background:var(--accsoft);flex:none}
+.tile.tsel{border-color:var(--acc);box-shadow:var(--shadow)}
+.mrow{margin-bottom:10px;flex-wrap:wrap}
+.lockc{border-style:dashed}
+.lockico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--accsoft);color:var(--acc)}
+.lockico .ico{margin:0}
+@media (max-width:900px){.tiles[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 </style>
 </head>
 <body>
@@ -892,8 +913,8 @@ const money = c => '€' + (c % 100 === 0 ? (c/100) : (c/100).toFixed(2));
 
 <script id="app">
 /* ===== APP ===== */
-const LS = 'matchd-demo-v2';
-function fresh(){ return {celebrate:null, acct:null, role:null, view:'home', actions:{}, hist:{}, matches:{}, notes:[], ws:{}, flags:{}, tab:'brief', analysis:false, filt:{}, dt:null, itab:'ins', showSaved:false}; }
+const LS = 'matchd-demo-v3';
+function fresh(){ return {celebrate:null, acct:null, role:null, view:'home', actions:{}, hist:{}, matches:{}, notes:[], ws:{}, flags:{}, tab:'brief', analysis:false, filt:{}, dt:null, itab:'ins', showSaved:false, mgr:false, mgrAct:null, pol:{}, mf:{a:'all',g:'all'}, rsp:null, rs:null, rt:'', cd:{}, seeded:false}; }
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS)) || {}); } catch(e){ S = fresh(); }
 if (typeof S !== 'object' || !S || (S.acct && !byId(S.acct))) S = fresh();
@@ -954,14 +975,279 @@ function wsOf(key){
         pkg:{items:{}, budget:500, ok:{brand:false,artist:false}}, concept:null, cok:{brand:false,artist:false}, sched:null, msgs:[]};
     }
   }
-  return S.ws[key];
+  const w0 = S.ws[key];
+  if (!w0.peer){ if (!w0.req) w0.req = defReq(key); if (!w0.box) w0.box = {status:'none'}; }
+  return w0;
 }
 function stepsOf(key){
   const w = wsOf(key), {peer} = partsOf(key);
   if (peer) return [['Review the brief', !!w.touched], ['Generate a concept', !!w.concept], ['Both sides approve the concept', !!w.concept && allOk(w.cok)], ['Schedule the draft', !!w.sched], ['Send the first message', w.msgs.length>0]];
-  return [['Review the brief', !!w.touched], ['Build the PR package', Object.keys(w.pkg.items).length>0], ['Both sides approve the package', allOk(w.pkg.ok)], ['Generate a concept', !!w.concept], ['Both sides approve the concept', !!w.concept && allOk(w.cok)], ['Schedule the draft', !!w.sched]];
+  return [['Review the proposal', !!w.touched], ['Agree on the terms', w.req.status==='accepted'], ['Generate a concept', !!w.concept], ['Both sides approve the concept', !!w.concept && allOk(w.cok)], ['Schedule the draft', !!w.sched]];
 }
 const progress = key => { const s = stepsOf(key); return [s.filter(x=>x[1]).length, s.length]; };
+
+/* ---------- formal proposals, manager view, sample box ---------- */
+const DAY = 864e5;
+const MGR = {name:'Demo Management', artists:['killa-fonic','noua-unspe','dj-project']};
+const ROSTER_TERMS = {
+  'killa-fonic':{min:'€800', open:['Content series','Capsule collection','Live set'], away:'Away 20–27 Dec'},
+  'noua-unspe':{min:'€1,000', open:['Studio session series','Visual campaign','Livestream'], away:'Away 3–10 Jan'},
+  'dj-project':{min:'€1,500', open:['Live set','Event activation','Ambassador deal'], away:'Away 24–26 Dec'}
+};
+const TYPES = [...new Set([...Object.values(COLLAB_BRAND), 'Paid-partnership series', 'Short film'])];
+const WHERE = ['Instagram and TikTok, organic posts','Organic posts and paid ads','Live event and on-site screens','Music video placement'];
+const TERMOPT = ['1 month','3 months','6 months','12 months'];
+const EXCL = ['None','Category exclusivity during the term'];
+const REASONS = ['Budget','Timing','Not the right fit','Exclusivity conflict'];
+const TERMS = [['type','Collaboration type'],['objective','Objective'],['deliverables','Deliverables'],['budget','Budget'],['dates','Dates'],['where','Where the music is used'],['term','Usage period'],['excl','Exclusivity']];
+const isRight = f => f==='where' || f==='term' || f==='excl';
+const getT = (w, f) => f==='type' ? w.req.type : isRight(f) ? w.req.rights[f] : w.brief[f];
+const setT = (w, f, v) => { if (f==='type') w.req.type = v; else if (isRight(f)) w.req.rights[f] = v; else w.brief[f] = v; };
+const TLAB = Object.fromEntries(TERMS);
+function defReq(key){
+  const {brand, artist} = partsOf(key);
+  return {status:'draft', turn:'brand', type:collabsFor(artist,'brand')[0], rights:{where:WHERE[0], term:TERMOPT[1], excl:EXCL[0]}, win:7, deadline:null,
+    note:`Dear ${artist.name} team, we think your audience is a strong fit for ${brand.name}. We would be glad to discuss this proposal with you.`, thread:[], pending:null, inotes:''};
+}
+const mySide = () => me().type === 'brand' ? 'brand' : 'artist';
+const fmtD = t => new Date(t).toLocaleDateString('en', {day:'numeric', month:'short'});
+const STAT = {draft:'Draft', proposed:'Proposed', negotiating:'In negotiation', accepted:'Agreed', declined:'Declined'};
+const turnOf = r => r.status==='proposed' ? 'artist' : r.status==='negotiating' ? r.turn : r.status==='draft' ? 'brand' : null;
+function dueOf(r){
+  if (!r.deadline || !['proposed','negotiating'].includes(r.status)) return null;
+  const h = Math.round((r.deadline - Date.now())/36e5);
+  if (h < 0) return {t:'Overdue', c:'bad'};
+  if (h < 24) return {t:'Due in '+h+'h', c:'bad'};
+  const d = Math.ceil(h/24);
+  return {t:'Respond by '+fmtD(r.deadline)+' · '+d+' day'+(d>1?'s':'')+' left', c:d<=2?'warn':''};
+}
+function grpOf(r){ if (r.status==='accepted') return 'done'; if (r.status==='declined') return 'closed'; if (r.pending) return 'ok'; return turnOf(r)==='artist' ? 'resp' : 'wait'; }
+const GL = {resp:'Needs response', ok:'Awaiting artist OK', wait:'Waiting on brand', done:'Agreed', closed:'Declined'};
+const GR = {resp:0, ok:1, wait:2, done:3, closed:4};
+function mgrItems(){
+  const out = [];
+  Object.values(S.matches).forEach(x => {
+    const [p, q] = x.key.split('|'), aId = MGR.artists.includes(p) ? p : MGR.artists.includes(q) ? q : null;
+    if (!aId) return;
+    const pr = partsOf(x.key); if (pr.peer) return;
+    const w = wsOf(x.key); out.push({key:x.key, artist:byId(aId), brand:pr.brand, w, r:w.req});
+  });
+  return out.sort((a, b) => (GR[grpOf(a.r)] - GR[grpOf(b.r)]) || ((a.r.deadline||9e15) - (b.r.deadline||9e15)));
+}
+function attention(){
+  const out = [], side = mySide();
+  myMatches().forEach(x => {
+    if (partsOf(x.key).peer) return;
+    const r = wsOf(x.key).req, o = otherOf(x.key), d = dueOf(r);
+    if (r.status==='draft' && side==='brand') out.push({key:x.key, o, t:'Send your proposal', s:'Draft is ready', c:''});
+    else if (r.pending && side==='artist' && !S.mgr) out.push({key:x.key, o, t:'Your manager recommends accepting', s:d?d.t:'', c:'warn'});
+    else if (['proposed','negotiating'].includes(r.status) && !r.pending && turnOf(r)===side) out.push({key:x.key, o, t:r.status==='proposed'?'Proposal awaiting your response':'Changes awaiting your response', s:d?d.t:'', c:d?d.c:''});
+  });
+  return out;
+}
+function sendProposal(key){
+  const w = wsOf(key), r = w.req, {artist} = partsOf(key);
+  if ((r.note||'').trim().length < 8) return toast('Add a short personal message to the proposal');
+  r.status = 'proposed'; r.turn = 'artist'; r.deadline = Date.now() + (r.win||7)*DAY; w.touched = true;
+  r.thread.push({kind:'sent', side:'brand', text:r.note.trim(), at:Date.now()});
+  note(artist.id, `${me().name} sent you a collaboration proposal.`, 'ws:'+key); S.flags.sent = true;
+  toast('Proposal sent to '+artist.name);
+}
+function respond(key, kind){
+  const w = wsOf(key), r = w.req, side = mySide(), {brand, artist} = partsOf(key), via = S.mgr && side==='artist', text = (S.rt||'').trim();
+  const oth = side==='brand' ? artist.id : brand.id, meName = me().name;
+  if (kind === 'counter'){
+    const ch = {};
+    Object.keys(S.cd||{}).forEach(f => { const nv = String(S.cd[f]||'').trim(), old = getT(w, f); if (nv && nv !== old) ch[f] = [old, nv]; });
+    if (!Object.keys(ch).length) return toast('Change at least one term first');
+    if (text.length < 8) return toast('Add a short note that explains your changes');
+    Object.keys(ch).forEach(f => setT(w, f, ch[f][1]));
+    r.status = 'negotiating'; r.turn = side==='brand' ? 'artist' : 'brand'; r.deadline = Date.now() + (r.win||7)*DAY; r.pending = null;
+    r.thread.push({kind:'counter', side, via, text, changes:ch, at:Date.now()});
+    note(oth, `${meName} proposed changes to the collaboration terms.`, 'ws:'+key); toast('Changes sent to '+byId(oth).name);
+  } else if (kind === 'decline'){
+    if (!S.rs) return toast('Choose a reason first');
+    r.status = 'declined'; r.deadline = null; r.pending = null;
+    r.thread.push({kind:'decline', side, via, reason:S.rs, text, at:Date.now()});
+    note(oth, `${meName} declined the collaboration proposal.`, 'ws:'+key); toast('Declined with a courteous note');
+  } else {
+    if (via && !(S.pol[artist.id]||{}).direct){
+      r.pending = {kind:'accept', text, at:Date.now()};
+      toast('Sent to '+artist.name+' for approval');
+    } else {
+      r.status = 'accepted'; r.deadline = null; r.pending = null;
+      r.thread.push({kind:'accept', side, via, text, at:Date.now()});
+      note(oth, `${meName} accepted the terms. The project is open.`, 'ws:'+key); toast('Terms agreed. The project is open.');
+    }
+  }
+  w.touched = true; S.flags.responded = true; S.rsp = null; S.rs = null; S.rt = ''; S.cd = {};
+}
+function approvePending(key){
+  const w = wsOf(key), r = w.req, p = r.pending, {brand} = partsOf(key);
+  if (!p) return;
+  r.status = 'accepted'; r.deadline = null; r.pending = null;
+  r.thread.push({kind:'accept', side:'artist', via:true, approved:true, text:p.text, at:Date.now()});
+  note(brand.id, `${me().name} accepted the terms. The project is open.`, 'ws:'+key); w.touched = true; S.flags.responded = true;
+  toast('Approved. Terms are agreed.');
+}
+function boxInfo(key){
+  const w = wsOf(key), x = S.matches[key], days = Math.floor((Date.now() - x.at)/DAY), n = w.msgs.length, both = new Set(w.msgs.map(m => m.from)).size >= 2;
+  return {days, n, both, open: days >= 7 || (n >= 4 && both)};
+}
+function boxGate(key){
+  const bi = boxInfo(key), {brand, artist} = partsOf(key), side = mySide();
+  const chip = (ok, t) => `<span class="badge ${ok?'lime':''}">${ok?'✓ ':''}${t}</span>`;
+  if (!bi.open) return `<div class="card fx lockc"><div class="row"><span class="lockico">${ico('lock')}</span><h3>Sample box · locked</h3></div>
+    <p class="mute" style="margin:8px 0 12px">A sample box can be requested once a conversation is established: after 7 days, or after 4 messages with at least one from each side. This keeps requests serious and protects brands from one-off requests.</p>
+    <div class="row">${chip(bi.days>=7, 'Day '+Math.min(bi.days,7)+' of 7')}${chip(bi.n>=4 && bi.both, 'Messages '+Math.min(bi.n,4)+' of 4')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri sm" data-do="tab" data-v="msgs">${ico('inbox')}Continue the conversation</button></div></div>`;
+  return `<div class="card fx"><div class="row"><span class="badge lime">Unlocked</span><h3>Sample box</h3></div>
+    <p class="mute" style="margin:8px 0 12px">${side==='artist' ? `Ask ${esc(brand.name)} for a sample box so you can try the products before deciding on a campaign.` : `Offer ${esc(artist.name)} a sample box so the artist can try the products before deciding on a campaign.`}</p>
+    <div class="list"><div><span>No obligation to post or promote anything.</span></div><div><span>If you post about the products, mark the post as a gift.</span></div><div><span>The brand sets its own limits (demo: up to 2 boxes per month, shipping within Romania).</span></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" data-do="boxreq">${ico('send')}${side==='artist' ? 'Request a sample box' : 'Offer a sample box'}</button></div></div>`;
+}
+function boxStatus(key){
+  const w = wsOf(key), b = w.box, {brand} = partsOf(key); if (!b || b.status==='none') return '';
+  const who = b.status==='requested' ? byId(b.by).name : brand.name;
+  return `<div class="small mute" style="margin:2px 0 8px">${b.status==='requested'?'Requested':'Offered'} by ${esc(who)} on ${fmtD(b.at)}${b.via?' · via '+MGR.name:''}</div>`;
+}
+const optHtml = (list, v) => [...new Set([...list, v])].map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+function vProposal(key){
+  const w = wsOf(key), r = w.req, {brand, artist} = partsOf(key), side = mySide(), turn = turnOf(r), grp = grpOf(r), sc = pairScore(brand.id, artist.id);
+  const last = [...r.thread].reverse().find(e => e.kind==='counter'), chg = (last && r.status==='negotiating') ? last.changes : {};
+  const editing = r.status==='draft' && side==='brand';
+  const onTurn = ['proposed','negotiating'].includes(r.status) && turn===side && !r.pending;
+  const counter = onTurn && S.rsp==='counter';
+  const sideName = s => s==='brand' ? brand.name : artist.name;
+  const ctl = (id, v, attrs) => {
+    const list = id==='type' ? TYPES : id==='where' ? WHERE : id==='term' ? TERMOPT : id==='excl' ? EXCL : null;
+    return list ? `<select ${attrs}>${optHtml(list, v)}</select>` : `<textarea rows="2" ${attrs}>${esc(v)}</textarea>`;
+  };
+  const bindOf = id => id==='type' ? 'req.type' : isRight(id) ? 'rights.'+id : 'brief.'+id;
+  const field = ([id, lab]) => {
+    const v = getT(w, id);
+    if (editing) return `<div class="trm"><label class="small mute">${lab}</label>${ctl(id, v, `data-bind="${bindOf(id)}" data-key="${key}"`)}</div>`;
+    if (counter){ const cur = S.cd[id] != null ? S.cd[id] : v; return `<div class="trm"><label class="small mute">${lab}</label>${ctl(id, cur, `data-cd="${id}"`)}</div>`; }
+    const c = chg[id];
+    return `<div class="trm ${c?'chg':''}"><span class="small mute">${lab}</span><div>${esc(v)}</div>${c?`<div class="small was">Previously: ${esc(c[0])}</div>`:''}</div>`;
+  };
+  const due = dueOf(r), who = turn==='artist' ? artist.name : brand.name;
+  let line;
+  if (r.status==='draft') line = side==='brand' ? `Review the terms below, then send the proposal to ${esc(artist.name)}. Once it is sent, the terms are locked and ${esc(artist.name)} has ${r.win} days to respond.` : `${esc(brand.name)} has not sent the proposal yet. You will be notified when it arrives.`;
+  else if (r.status==='accepted') line = 'The terms are agreed. The project is open: continue with the concept.';
+  else if (r.status==='declined'){ const d = [...r.thread].reverse().find(e => e.kind==='decline'); line = `${esc(sideName(d.side))} declined${d.reason?': '+esc(d.reason):''}.`; }
+  else if (r.pending) line = side==='brand' ? `${esc(artist.name)}'s team has prepared a response and is waiting for the artist's confirmation.` : S.mgr ? `Waiting for ${esc(artist.name)}'s OK before the terms are accepted.` : 'Your manager recommends accepting. Please review below.';
+  else if (turn===side) line = 'Your response is needed.';
+  else line = `Waiting for ${esc(who)} to respond.`;
+  const badgeCls = r.status==='accepted' ? 'lime' : r.status==='declined' ? 'bad' : r.status==='draft' ? '' : 'warn';
+  let h = `<div class="grid g2" style="align-items:start"><div>
+    <div class="card fx pst"><div class="row"><span class="badge ${badgeCls}">${STAT[r.status]}</span>${r.pending?'<span class="badge warn">Artist OK pending</span>':''}${due?`<span class="badge ${due.c}">${esc(due.t)}</span>`:''}<span class="sp"></span><span class="small mute">${esc(brand.name)} → ${esc(artist.name)}</span></div><p style="margin-top:10px">${line}</p></div>`;
+  h += `<div class="card fx" style="margin-top:16px"><h3>Collaboration proposal</h3>${counter?'<p class="small mute" style="margin:4px 0 6px">Edit only the terms you want to change. The other side will see exactly what changed.</p>':''}<div class="trms">${TERMS.map(field).join('')}</div>`;
+  if (editing){
+    h += `<div class="trm" style="margin-top:10px"><label class="small mute">Personal message to ${esc(artist.name)}</label><textarea rows="3" data-inp="note" data-key="${key}">${esc(r.note)}</textarea></div>
+      <div class="row" style="margin-top:12px"><label class="small mute">Response window</label><select data-inp="win" data-key="${key}">${[3,7,14].map(n=>`<option value="${n}" ${n===r.win?'selected':''}>${n} days</option>`).join('')}</select><span class="sp"></span><button class="btn pri" data-do="sendprop">${ico('send')}Send proposal</button></div>`;
+  }
+  h += '</div>';
+  if (r.pending && side==='artist' && !S.mgr) h += `<div class="card fx" style="margin-top:16px"><h3>Your manager recommends accepting</h3>${r.pending.text?`<p class="mute" style="margin:6px 0">“${esc(r.pending.text)}”</p>`:''}<div class="row" style="margin-top:10px"><button class="btn pri" data-do="approve">Approve and send</button><button class="btn" data-do="unpend">Return to manager</button></div></div>`;
+  if (onTurn){
+    const needsOk = S.mgr && !(S.pol[artist.id]||{}).direct;
+    const acc = r.status==='negotiating' ? 'Accept the changes' : 'Accept proposal';
+    h += `<div class="card fx" style="margin-top:16px"><h3>Your response</h3><p class="small mute" style="margin:4px 0 10px">Choose how to answer, then add a few words in your own voice.${needsOk?` Accepting needs ${esc(artist.name)}'s OK; negotiating and declining you can do directly.`:''}</p>
+      <div class="row"><button class="btn ${S.rsp==='accept'?'pri':''}" data-do="rsp" data-v="accept">${acc}</button><button class="btn ${S.rsp==='counter'?'pri':''}" data-do="rsp" data-v="counter">Propose changes</button><button class="btn ${S.rsp==='decline'?'pri':''}" data-do="rsp" data-v="decline">Decline</button></div>`;
+    if (S.rsp==='accept') h += `<textarea rows="2" data-rt="1" placeholder="Optional: a note to ${esc(byId(side==='brand'?artist.id:brand.id).name)}" style="margin-top:12px">${esc(S.rt)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-do="rsend" data-v="accept">${needsOk?'Send for approval':'Confirm'}</button></div>`;
+    if (S.rsp==='counter') h += `<textarea rows="2" data-rt="1" placeholder="Required: a short note that explains the changes" style="margin-top:12px">${esc(S.rt)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-do="rsend" data-v="counter">Send changes</button></div>`;
+    if (S.rsp==='decline') h += `<div class="small mute" style="margin-top:12px">Reason</div><div class="row" style="margin-top:6px">${REASONS.map(x=>`<button class="btn sm ${S.rs===x?'pri':''}" data-do="reason" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><textarea rows="2" data-rt="1" placeholder="Optional: add a personal line" style="margin-top:10px">${esc(S.rt)}</textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-do="rsend" data-v="decline">Decline politely</button></div>`;
+    h += '</div>';
+  }
+  if (r.status==='declined' && side==='brand') h += `<div class="card fx" style="margin-top:16px"><div class="row"><span class="mute small">This proposal is closed.</span><span class="sp"></span><button class="btn sm" data-do="reopen">Reopen as draft</button></div></div>`;
+  if (r.status==='accepted') h += `<div class="card fx" style="margin-top:16px"><div class="row"><span class="mute small">Next: draft the campaign concept, or agree on a sample box.</span><span class="sp"></span><button class="btn pri sm" data-do="tab" data-v="concept">Open concept</button></div></div>`;
+  if (S.mgr && side==='artist') h += `<div class="card fx" style="margin-top:16px"><h3>Internal notes</h3><p class="small mute" style="margin:4px 0 8px">Visible only to ${MGR.name} and ${esc(artist.name)}, never to the brand.</p><textarea rows="3" data-inp="inotes" data-key="${key}" placeholder="Notes for your team">${esc(r.inotes)}</textarea></div>`;
+  h += '</div><div>';
+  h += `<div class="card fx"><h3>Why this match</h3><div class="row" style="margin:8px 0">${scoreRing(sc.total,84)}<div class="small mute">Match level ${lvl(sc.total)}<br>Based on ${sc.coverage}% of the criteria with public data</div></div>${breakdown(sc,true)}</div>`;
+  const tc = ROSTER_TERMS[artist.id];
+  if (tc) h += `<div class="card fx" style="margin-top:16px"><div class="row"><h3>Artist terms</h3><span class="badge warn">Demo conditions</span></div><div class="trms" style="margin-top:8px"><div class="trm"><span class="small mute">Minimum budget</span><div>${esc(tc.min)}</div></div><div class="trm"><span class="small mute">Open to</span><div>${tc.open.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div><div class="trm"><span class="small mute">Availability</span><div>${esc(tc.away)}</div></div></div></div>`;
+  const KL = {sent:'Proposal sent', counter:'Changes proposed', accept:'Accepted', decline:'Declined'};
+  h += `<div class="card fx" style="margin-top:16px"><h3>Activity</h3>${r.thread.length ? r.thread.map(e => `<div class="tl"><span class="tld"></span><div><b>${KL[e.kind]}</b> · ${esc(sideName(e.side))}${e.via?` · via ${MGR.name}${e.approved?', approved by the artist':''}`:''}<div class="small mute">${fmtD(e.at)}</div>${e.reason?`<div class="small">Reason: ${esc(e.reason)}</div>`:''}${e.text?`<div style="margin-top:4px">${esc(e.text)}</div>`:''}${e.changes?Object.keys(e.changes).map(f=>`<div class="small chgl"><b>${esc(TLAB[f])}:</b> ${esc(e.changes[f][0])} → ${esc(e.changes[f][1])}</div>`).join(''):''}</div></div>`).join('') : '<div class="small mute" style="margin-top:6px">Nothing yet. The history of the proposal appears here.</div>'}</div>`;
+  return h + '</div></div>';
+}
+function vMgr(){
+  const items = mgrItems(), f = S.mf || (S.mf = {a:'all', g:'all'});
+  const cnt = g => items.filter(i => grpOf(i.r)===g).length;
+  const shown = items.filter(i => (f.a==='all' || i.artist.id===f.a) && (f.g==='all' || grpOf(i.r)===f.g));
+  const tile = (g, icon) => `<button class="tile ${f.g===g?'tsel':''}" data-do="mfg" data-v="${g}"><span class="ti">${ico(icon)}</span><b>${cnt(g)}</b><i>→</i><span class="l">${GL[g]}</span></button>`;
+  const rows = shown.map(i => {
+    const g = grpOf(i.r), d = dueOf(i.r);
+    return `<div class="collab mrow"><div class="pair">${avatar(i.brand)}${avatar(i.artist)}</div><div style="flex:1;min-width:200px"><b style="font-size:17px">${esc(i.brand.name)} × ${esc(i.artist.name)}</b><div class="small mute">${esc(i.r.type)} · ${esc(i.w.brief.budget.split(' (')[0])}</div><div class="row" style="margin-top:6px"><span class="badge ${g==='done'?'lime':g==='closed'?'bad':g==='wait'?'':'warn'}">${GL[g]}</span>${d?`<span class="badge ${d.c}">${esc(d.t)}</span>`:''}</div></div>
+      <div class="row">${g==='ok'?`<button class="btn sm" data-do="asartist" data-v="${i.artist.id}" data-k="${i.key}">Open as ${esc(i.artist.name)}</button>`:''}<button class="btn sm ${g==='resp'||g==='ok'?'pri':''}" data-do="mgropen" data-v="${i.key}" data-a="${i.artist.id}">${g==='resp'?'Respond':g==='ok'?'Review':'Open'}</button></div></div>`;
+  }).join('');
+  return `<div class="pg hgrid"><div class="hmain">
+   <section class="banner fx"><h1>${greet()}, <b>${MGR.name}.</b></h1><p>Proposals for the ${MGR.artists.length} artists you manage, most urgent first.</p></section>
+   <div class="tiles fx" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tile('resp','inbox')}${tile('ok','check')}${tile('wait','calendar')}${tile('done','matches')}</div>
+   <section class="fx"><div class="row" style="margin-bottom:12px"><button class="btn sm ${f.a==='all'?'pri':''}" data-do="mfa" data-v="all">All artists</button>${MGR.artists.map(id=>`<button class="btn sm ${f.a===id?'pri':''}" data-do="mfa" data-v="${id}">${esc(byId(id).name)}</button>`).join('')}${f.g!=='all'?`<button class="btn sm" data-do="mfg" data-v="${f.g}">Clear status filter</button>`:''}</div>
+   ${rows || '<div class="card empty">No proposals match this filter.</div>'}</section></div>
+   <div class="hside"><div class="card fx"><div class="sh"><h3>Your roster</h3><button class="link" data-do="nav" data-v="roster">Manage ${ico('arrow')}</button></div>${MGR.artists.map(id => { const a = byId(id), n = items.filter(i => i.artist.id===id && ['resp','ok'].includes(grpOf(i.r))).length; return `<div class="msgrow">${avatar(a)}<span style="flex:1;min-width:0"><b>${esc(a.name)}</b><br><span class="small mute">${n} open ${n===1?'item':'items'}</span></span></div>`; }).join('')}</div>
+   <div class="card fx"><h3>How this works</h3><p class="small mute" style="margin-top:6px">You answer on behalf of your artists. Negotiating and declining you can do directly. Accepting terms goes to the artist for a one-tap OK, unless you switch that off in the roster.</p></div></div></div>`;
+}
+function vRoster(){
+  return `<div class="pg"><div class="ph1"><div><h1>Roster</h1><p class="mute">The artists you manage, their conditions, and what you may decide on their behalf.</p></div><span class="badge warn">Demo conditions</span></div>
+  <div class="grid g2" style="align-items:start">${MGR.artists.map(id => { const a = byId(id), t = ROSTER_TERMS[id], direct = (S.pol[id]||{}).direct;
+    return `<div class="card fx"><div class="row" style="flex-wrap:nowrap">${avatar(a)}<div style="flex:1"><h3>${esc(a.name)}</h3><div class="small mute">${esc(a.meta)}</div></div></div>
+    <div class="trms" style="margin-top:10px"><div class="trm"><span class="small mute">Minimum budget</span><div>${esc(t.min)}</div></div><div class="trm"><span class="small mute">Open to</span><div>${t.open.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div><div class="trm"><span class="small mute">Availability</span><div>${esc(t.away)}</div></div></div>
+    <div class="row" style="margin-top:12px"><span class="small" style="flex:1;min-width:180px"><b>Accepting terms needs ${esc(a.name)}'s OK</b><br><span class="mute">Negotiating and declining stay with you.</span></span><button class="btn sm ${direct?'':'pri'}" data-do="pol" data-v="${id}">${direct?'Off':'On'}</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-do="asartist" data-v="${id}">Open as ${esc(a.name)}</button></div></div>`; }).join('')}</div>
+  <p class="small mute" style="margin-top:16px">These conditions are shown to brands on the artist's profile. They are demo values for this prototype, not real conditions of the artists.</p></div>`;
+}
+function mgrBar(){
+  if (!S.mgr || S.view==='mgr' || S.view==='roster') return '';
+  return `<div class="mbar"><span class="small mute">Acting for</span>${MGR.artists.map(id=>`<button class="btn sm ${id===S.acct?'pri':''}" data-do="actfor" data-v="${id}">${esc(byId(id).name)}</button>`).join('')}<span class="small mute">as ${MGR.name}</span><span class="sp"></span><button class="btn sm" data-do="nav" data-v="mgr">${ico('back')}Overview</button></div>`;
+}
+function termsCard(o){
+  const t = ROSTER_TERMS[o.id]; if (!t) return '';
+  return `<div class="card fx" style="margin-top:16px"><div class="row"><h3>Collaboration terms</h3><span class="badge warn">Demo conditions</span></div><p class="small mute" style="margin:4px 0 8px">Set by the artist's team. Brands see them before sending a proposal.</p><div class="trms"><div class="trm"><span class="small mute">Minimum budget</span><div>${esc(t.min)}</div></div><div class="trm"><span class="small mute">Open to</span><div>${t.open.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div><div class="trm"><span class="small mute">Availability</span><div>${esc(t.away)}</div></div></div></div>`;
+}
+/* Demo starting data: five conversations that are already under way, so every state can be shown without clicking through them first. */
+function seedDemo(){
+  const T = Date.now(), H = 36e5, B0 = '€500 (products only; shipping and campaign fees excluded)';
+  const mk = (b, a, o) => {
+    const key = pairKey(b, a);
+    (S.actions[b] = S.actions[b] || {})[a] = 'connect'; (S.actions[a] = S.actions[a] || {})[b] = 'connect';
+    S.matches[key] = {key, at:T - o.age*DAY};
+    const w = wsOf(key), r = w.req;
+    if (o.budget) w.brief.budget = o.budget;
+    if (o.term) r.rights.term = o.term;
+    w.touched = true; r.status = o.status; r.turn = o.turn || 'artist'; r.deadline = o.due ? T + o.due*H : null; r.pending = o.pending || null;
+    r.thread = (o.thread||[]).map(e => Object.assign({}, e, {at:T - e.ago*H}));
+    r.note = ((o.thread||[])[0] || {}).text || r.note;
+    w.msgs = (o.msgs||[]).map(m => ({from:m[0], text:m[1], at:T - m[2]*H}));
+    if (o.after) o.after(w, r);
+    note(a, `${byId(b).name} sent you a collaboration proposal.`, 'ws:'+key);
+  };
+  mk('rue47','killa-fonic',{age:2, status:'proposed', due:20, budget:'€900 (products plus a flat fee for two posts)',
+    thread:[{kind:'sent', side:'brand', ago:48, text:'Dear Killa Fonic team, we would like to invite you to an artist colourway drop with RUE 47. Our audiences overlap strongly in nightlife and street culture. We would be glad to discuss the details.'}],
+    msgs:[['rue47','Thank you for connecting. The proposal sets out the terms we have in mind, and we are open to adjusting them.',47]]});
+  mk('frame06','noua-unspe',{age:9, status:'negotiating', turn:'artist', due:96, budget:'€700 (products plus a flat fee)', term:'6 months',
+    thread:[
+      {kind:'sent', side:'brand', ago:216, text:'Dear NOUA UNSPE team, FRAME 06 would like to work with you on a behind-the-scenes series. The proposal is below.'},
+      {kind:'counter', side:'artist', via:true, ago:150, text:'Thank you for the proposal. For a series of this length we would need a fee as well as products, and a longer usage period.', changes:{budget:[B0,'€900 (products plus a flat fee)'], term:['3 months','6 months']}},
+      {kind:'counter', side:'brand', ago:100, text:'We can agree to the longer period. Our budget allows €700 in total.', changes:{budget:['€900 (products plus a flat fee)','€700 (products plus a flat fee)']}}],
+    msgs:[['frame06','Thank you for your interest in a series together.',214],['noua-unspe','Pleased to be in touch. Our team will review the proposal.',210],['noua-unspe','We have sent a few changes. Please have a look.',150],['frame06','Received. We have replied in the proposal.',100],['noua-unspe','Understood. We will come back to you shortly.',96],['frame06','Thank you, we look forward to it.',90]]});
+  mk('gate19','dj-project',{age:3, status:'proposed', due:72,
+    pending:{kind:'accept', text:'The terms look in order from our side. We recommend accepting.', at:T - 3*H},
+    thread:[{kind:'sent', side:'brand', ago:70, text:'Dear DJ Project team, GATE 19 would like to propose a tour diary series with your travel and festival audience. Details are below.'}],
+    msgs:[['gate19','Thank you for connecting.',70],['dj-project','Thank you. We are reviewing the terms.',60],['gate19','Of course. Please let us know if anything needs adjusting.',58]]});
+  mk('lowkey','killa-fonic',{age:1, status:'proposed', due:120,
+    thread:[{kind:'sent', side:'brand', ago:22, text:'Dear Killa Fonic team, we would like to explore an artist-designed pendant with LOWKEY OBJECTS. The proposal is below.'}],
+    msgs:[['lowkey','Thank you for connecting.',22],['killa-fonic','Thank you. We will review the proposal.',20]]});
+  mk('stillform','noua-unspe',{age:12, status:'accepted',
+    thread:[{kind:'sent', side:'brand', ago:288, text:'Dear NOUA UNSPE team, STILLFORM would like to propose a get-ready content series.'},{kind:'accept', side:'artist', via:true, approved:true, ago:250, text:'Terms are acceptable. We are happy to proceed.'}],
+    msgs:[['stillform','Welcome aboard. We will send a first brief this week.',248],['noua-unspe','Thank you, we look forward to it.',246],['stillform','Could we also agree on a sample box?',200],['noua-unspe','Yes, please. We would like to try the range first.',198],['stillform','Done. We have prepared a box.',190]],
+    after:(w, r) => { w.box = {status:'requested', by:'noua-unspe', via:true, at:T - 198*H}; w.pkg.items = {edp:1, travelfr:1, wash:1}; w.pkg.ok = {brand:true, artist:true}; }});
+  S.seeded = true;
+}
+SAMPLE_PKG[pairKey('frame06','noua-unspe')] = {cam:1, lens:1, tripod:1, led:1};
+SAMPLE_PKG[pairKey('rue47','killa-fonic')] = {court:1, socks:2};
+SAMPLE_PKG[pairKey('gate19','dj-project')] = {weekender:1, cubes:2, techpouch:1};
+const clr = () => { S.rsp = null; S.rs = null; S.rt = ''; S.cd = {}; };
 
 /* ---------- actions ---------- */
 function doAction(kind, targetId){
@@ -1034,6 +1320,7 @@ const artVars = o => `--a1:${artCol(o.id)[0]};--a2:${artCol(o.id)[1]}`;
 const mono = o => o.name.replace(/[^A-Z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2);
 const ICONS = {
  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
  discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
  matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
  inbox:'<path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-4.4A8 8 0 1121 12z"/>',
@@ -1114,9 +1401,10 @@ function vLanding(){
   <section id="how" class="pillars"><div class="card fx"><div class="ti">${ico('layers')}</div><h3>Discover</h3><p class="mute small" style="margin-top:6px">Find artists, brands or fellow creators that truly align, across Romania's biggest cities.</p></div><div class="card fx"><div class="ti">${ico('matches')}</div><h3>Match</h3><p class="mute small" style="margin-top:6px">Connect through explainable, data-backed compatibility. Artist × brand, artist × artist, brand × brand.</p></div><div class="card fx"><div class="ti">${ico('spark')}</div><h3>Collaborate</h3><p class="mute small" style="margin-top:6px">Turn the match into a brief, a concept and a campaign plan in a shared workspace.</p></div></section>
   <section class="action"><div class="vis"></div><div><div class="small mute" style="font-weight:800;letter-spacing:.12em">SEE IT IN ACTION</div><h2 style="font-size:clamp(30px,4vw,44px);margin:8px 0 12px">From match<br>to campaign.</h2><p class="mute">A smarter way to create partnerships in music, fashion, tech and beyond. Swipe, connect, agree on a brief, approve a concept.</p></div></section>
   <section class="statsb"><div><b>${ARTISTS.length}</b><span class="mute">Demo artists</span></div><div><b>${BRANDS.length}</b><span class="mute">Demo brands</span></div><div><b>3</b><span class="mute">Collab modes: artist × brand, artist × artist, brand × brand</span></div></section>
-  <section id="start" style="margin-top:46px">${!pick ? `<h2 style="margin-bottom:14px">Get started as</h2><div class="grid g2">
+  <section id="start" style="margin-top:46px">${!pick ? `<h2 style="margin-bottom:14px">Get started as</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
     <button class="card pickc" data-do="role" data-v="brand"><span class="badge">Brand</span><h2 style="margin:10px 0 4px">I represent a brand</h2><div class="mute">Find artists whose audience fits your product, or other brands to co-create with.</div></button>
-    <button class="card pickc" data-do="role" data-v="artist"><span class="badge">Artist / manager</span><h2 style="margin:10px 0 4px">I represent an artist</h2><div class="mute">Find brands that fit your audience, or artists to make music with.</div></button></div>
+    <button class="card pickc" data-do="role" data-v="artist"><span class="badge">Artist</span><h2 style="margin:10px 0 4px">I am an artist</h2><div class="mute">Find brands that fit your audience, or artists to make music with.</div></button>
+    <button class="card pickc" data-do="mgrlogin"><span class="badge lime">Manager</span><h2 style="margin:10px 0 4px">I manage artists</h2><div class="mute">One inbox for every proposal, with deadlines, approvals and the conditions you set for each artist.</div></button></div>
     <p class="small mute" style="margin-top:22px">Demo login: no real authentication, passwords or personal data are used. Artists are the Global Records roster; brands, prices and workspaces are fictional.</p>`
   : `<h2 style="margin-bottom:14px">Choose a demo ${role} account</h2><div class="grid g2">${pick.map(p => `<button class="card pickc" data-do="login" data-v="${p.id}"><div class="row">${avatar(p)}<div><h3>${esc(p.name)}</h3><div class="mute small">${esc(p.meta)}</div></div></div></button>`).join('')}</div>
     <p style="margin-top:18px"><button class="btn sm" data-do="role" data-v="">${ico('back')}Back</button></p>`}</section>
@@ -1140,17 +1428,18 @@ function convos(){
 }
 function demoPath(){
   const f = S.flags;
-  const steps = [['Brand login', (S.acct && me().type==='brand') || f.wasBrand], ['Discover an artist', f.discovered], ['Inspect the calculated score', f.analysis], ['Switch to the artist account and Connect', f.artistConnected], ['Mutual match', Object.keys(S.matches).length>0], ['Open the workspace', f.ws], ['Build a PR package', f.pkg], ['Generate concept and preview', f.concept]];
+  const steps = [['Brand login', (S.acct && me().type==='brand') || f.wasBrand], ['Discover an artist', f.discovered], ['Inspect the calculated score', f.analysis], ['Switch to the artist account and Connect', f.artistConnected], ['Mutual match', f.ws || f.sent], ['Send the collaboration proposal', f.sent], ['Artist responds to the proposal', f.responded], ['Generate concept and preview', f.concept], ['Open the manager overview', f.mgr]];
   return `<div class="card fx"><h3>Demo path</h3><div style="margin-top:10px">${steps.map(s=>`<div class="chk ${s[1]?'done':''}"><span class="dot"></span><span>${s[0]}</span></div>`).join('')}</div><p class="small mute" style="margin-top:12px">Artists, bios, photos and social links come from the Global Records roster (used with the label's agreement). Scores use only facts we have: interests and identity (derived from the official bio), and platforms (from real social accounts). Audience age, cities and spending are not published, so they are left out instead of guessed. Brands, prices and workspaces are fictional. Weighting 30/20/20/15/10/5, calculated, not hardcoded.</p></div>`;
 }
 function vHome(){
-  const m = me(), q = queue().slice(0,6), inc = incoming(), mt = myMatches(), up = upcoming(), cv = convos();
+  const m = me(), q = queue().slice(0,6), inc = incoming(), mt = myMatches(), up = upcoming(), cv = convos(), at = attention();
   const open = mt.reduce((n,x)=>{ const [d,t] = progress(x.key); return n + (t-d); }, 0);
   const rec = q.map(o => `<div class="rc" role="button" tabindex="0" data-do="prof" data-v="${o.id}"><div class="art" style="${artVars(o)}">${photo(o)}<button class="hv" data-do="act" data-k="save" data-v="${o.id}" aria-label="Save ${esc(o.name)}">${ico('save')}</button></div><div class="rb2"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">${esc(o.name)}<span class="vf">${ico('check')}</span></b><span class="pct">${pairScore(S.acct,o.id).total}% match</span></div><div class="small mute" style="margin:2px 0 8px">${esc(o.meta)}</div>${o.interests.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join('');
   return `<div class="pg hgrid"><div class="hmain">
    <section class="banner fx"><h1>${greet()}, <b>${esc(m.name)}.</b></h1><p>Here's what's happening with your collaborations.</p></section>
    ${(mt.length||inc.length||open) ? '' : `<div class="card fx startcard"><div><h2>Start with your first match</h2><p class="mute">Open Discover, connect with someone, then switch to their account from the menu and connect back. A shared workspace opens after both sides say yes.</p></div><button class="btn pri" data-do="nav" data-v="discover">Open Discover ${ico('arrow')}</button></div>`}
    <div class="tiles fx" ${(mt.length||inc.length||open) ? '' : 'hidden'}><button class="tile" data-do="nav" data-v="matches"><span class="ti">${ico('matches')}</span><b>${mt.length}</b><i>→</i><span class="l">Mutual matches</span></button><button class="tile" data-do="nav" data-v="discover"><span class="ti">${ico('layers')}</span><b>${inc.length}</b><i>→</i><span class="l">Interest received</span></button><button class="tile" data-do="nav" data-v="projects"><span class="ti">${ico('calendar')}</span><b>${open}</b><i>→</i><span class="l">Open tasks</span></button></div>
+   ${at.length ? `<div class="card fx"><div class="sh"><h2>Needs your attention</h2></div><div class="list">${at.map(a => `<div><div class="row" style="flex-wrap:nowrap">${avatar(a.o)}<div><b>${esc(a.o.name)}</b><div class="small mute">${esc(a.t)}</div></div></div><div class="row">${a.s?`<span class="badge ${a.c}">${esc(a.s)}</span>`:''}<button class="btn sm pri" data-do="ws" data-v="${a.key}">Open</button></div></div>`).join('')}</div></div>` : ''}
    ${inc.length ? `<div class="card fx"><div class="sh"><h2>Interest received</h2></div><div class="list">${inc.map(o => `<div><div class="row" style="flex-wrap:nowrap">${avatar(o)}<div><b>${esc(o.name)}</b><div class="small mute">Match ${pairScore(S.acct,o.id).total} · ${esc(o.meta)}</div></div></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('')}</div></div>` : ''}
    <section class="fx"><div class="sh"><h2>Recommended for you</h2><button class="link" data-do="nav" data-v="discover">See all ${ico('arrow')}</button></div>${q.length ? `<div class="rcs">${rec}</div>` : `<div class="card empty">You have reviewed every profile. Open Discover to revisit passed profiles.</div>`}</section>
    <section class="fx"><div class="sh"><h2>Your collaborations</h2><button class="link" data-do="nav" data-v="projects">See all ${ico('arrow')}</button></div>${mt.length ? mt.map(x => { const o = otherOf(x.key), [d,t] = progress(x.key), w = wsOf(x.key); return `<button class="collab" style="margin-bottom:10px" data-do="ws" data-v="${x.key}"><div class="pair">${avatar(m)}${avatar(o)}</div><div style="flex:1;min-width:160px"><b style="font-size:17px">${esc(m.name)} × ${esc(o.name)}</b><div class="small mute">${esc(w.peer ? w.kind : 'Artist × brand campaign')}</div><div class="prog"><i style="width:${Math.round(d/t*100)}%"></i></div></div><span class="small mute" style="font-weight:700">${d}/${t} tasks</span><span class="btn sm">${ico('arrow')}</span></button>`; }).join('') : `<div class="card empty">No project yet. A workspace opens after a mutual match.<div style="margin-top:12px"><button class="btn pri sm" data-do="nav" data-v="discover">Go to Discover</button></div></div>`}</section>
@@ -1294,7 +1583,7 @@ function vProfile(o, self){
    ${self ? '' : `<div class="row"><span class="pct" style="font-size:15px;padding:8px 16px">${sc.total}% match</span><button class="btn" data-do="act" data-k="save" data-v="${o.id}" aria-label="Save">${ico('save')}</button><button class="btn pri" data-do="act" data-k="connect" data-v="${o.id}" ${act==='connect'?'disabled':''}>${ico('send')}${act==='connect'?'Interest sent':'Connect'}</button></div>`}</div>
   <div class="pgrid"><div><div class="card fx"><h3>${o.type==='brand'?'Brand story':'About'}</h3>${(o.about||o.bio).split('\n\n').map(p=>`<p style="margin:8px 0 0">${esc(p)}</p>`).join('')}${linkChips(o)}<div class="small mute" style="margin:12px 0 4px">${o.gr?'Interests (derived from the official bio)':'Interests'}</div>${tags(o.interests, sc?sc.parts[0].shared:[])}${o.gr?`<div class="small mute" style="margin-top:10px">Bio, photo and links: official Global Records artist page.</div>`:''}</div>
    ${o.gr && o.vids && o.vids.length ? `<div class="card fx" style="margin-top:16px"><h3>Videos and releases</h3><div class="list" style="margin-top:6px">${o.vids.map(v=>`<div><span>${ico('film')} ${esc(v)}</span></div>`).join('')}</div></div>` : ''}
-   <div class="card fx" style="margin-top:16px"><h3>Collaboration interests</h3>${interests.map(i=>`<div class="ci">${ico(collabIcon(i))}${esc(i)}</div>`).join('')}</div></div>
+   <div class="card fx" style="margin-top:16px"><h3>Collaboration interests</h3>${interests.map(i=>`<div class="ci">${ico(collabIcon(i))}${esc(i)}</div>`).join('')}</div>${self?'':termsCard(o)}</div>
   <div><div class="stats4 fx">${stat.map(s=>`<div class="st"><b>${esc(s[0])}</b><span>${s[1]}</span></div>`).join('')}</div>
    <div class="card fx" style="margin-top:16px"><h3>${o.gr?'Profile and platforms':'Audience and markets'}</h3>${o.gr?'':`<div class="small mute" style="margin-top:6px">Cities</div><div>${tags(o.regions.map(r=>REGION_LABEL[r]), sc?sc.parts[3].shared:[])}</div>`}<div class="small mute" style="margin-top:8px">Identity</div><div>${tags(o.identity, sc?sc.parts[2].shared:[])}</div><div class="small mute" style="margin-top:8px">Platforms</div><div>${o.platforms?tags(o.platforms, sc&&sc.parts[5]&&sc.parts[5].shared||[]):'<span class="badge warn">Not provided: content fit excluded from scores</span>'}</div>${o.gr?'<p class="small mute" style="margin-top:10px">Audience age, cities and spending are not published by the label, so they are left out of match scores instead of being estimated.</p>':''}</div>
    ${o.catalogue ? `<div class="card fx" style="margin-top:16px"><h3>Products (fictional prices)</h3><div class="list" style="margin-top:6px">${o.catalogue.map(p=>`<div><span>${esc(p[1])}</span><b>${money(p[2])}</b></div>`).join('')}</div></div>` : ''}</div></div>
@@ -1309,21 +1598,23 @@ function apprBtns(key, ok, kind){
 }
 function vWs(key){
   const w = wsOf(key), {a, b, peer, brand, artist} = partsOf(key);
-  const T = peer ? [['brief','Brief'],['concept','Concept & preview'],['msgs','Messages']] : [['brief','Brief'],['pkg','PR package'],['concept','Concept & preview'],['msgs','Messages']];
+  const T = peer ? [['brief','Brief'],['concept','Concept & preview'],['msgs','Messages']] : [['brief','Proposal'],['pkg','Sample box'],['concept','Concept & preview'],['msgs','Messages']];
   if (!T.some(t => t[0]===S.tab)) S.tab = 'brief';
   const title = peer ? `${a.name} × ${b.name}` : `${brand.name} × ${artist.name}`;
   let h = `<div class="pg"><div class="row" style="margin-bottom:6px"><button class="btn sm" data-do="nav" data-v="projects">${ico('back')}Projects</button></div><div class="row"><h1 style="font-size:clamp(24px,3vw,34px)">${esc(title)}</h1><span class="badge lime">Shared workspace</span>${peer?`<span class="badge">${esc(w.kind)}</span>`:''}</div>
   <div class="tabs">${T.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-do="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
-  if (S.tab==='brief'){
+  if (S.tab==='brief' && !peer) h += vProposal(key);
+  if (S.tab==='brief' && peer){
     const sc = pairScore(a.id, b.id);
     h += `<div class="grid g2" style="align-items:start"><div class="card fx"><h3>${peer?'Collaboration brief':'Campaign brief'}</h3>
       ${[['objective','Objective'],['budget','Budget'],['deliverables','Deliverables'],['dates','Dates']].map(f=>`<label class="small mute">${f[1]}</label><textarea data-bind="brief.${f[0]}" data-key="${key}" rows="2">${esc(w.brief[f[0]])}</textarea>`).join('')}</div>
       <div class="card fx"><h3>Why this match</h3><div class="row" style="margin:8px 0">${scoreRing(sc.total,84)}<div class="small mute">Match level ${lvl(sc.total)}<br>Based on ${sc.coverage}% of the criteria with public data</div></div>${breakdown(sc,true)}</div></div>`;
   }
-  if (S.tab==='pkg' && !peer){
+  if (S.tab==='pkg' && !peer && (!boxInfo(key).open || w.box.status==='none')) h += boxGate(key);
+  else if (S.tab==='pkg' && !peer){
     const items = w.pkg.items, total = brand.catalogue.reduce((s,p)=>s+(items[p[0]]||0)*p[2],0), bud = Math.round(w.pkg.budget*100), over = total > bud;
     h += `<div class="grid g2" style="align-items:start"><div class="card fx"><h3>${esc(brand.name)} catalogue</h3><div class="list" style="margin-top:6px">${brand.catalogue.map(p=>`<div><div>${esc(p[1])}<div class="small mute">${money(p[2])}</div></div><div class="qty"><button data-do="qty" data-v="${p[0]}" data-d="-1" aria-label="Remove one ${esc(p[1])}">−</button><b>${items[p[0]]||0}</b><button data-do="qty" data-v="${p[0]}" data-d="1" aria-label="Add one ${esc(p[1])}">+</button></div></div>`).join('')}</div></div>
-    <div class="card fx"><h3>Package</h3>
+    <div class="card fx"><h3>Sample box</h3>${boxStatus(key)}
       <label class="small mute">Budget (retail value, €)</label><br><input type="number" min="0" step="5" value="${w.pkg.budget}" data-bind="pkg.budget" data-key="${key}" style="width:140px">
       <div class="list" style="margin-top:10px">${brand.catalogue.filter(p=>items[p[0]]).map(p=>`<div><span>${items[p[0]]} × ${esc(p[1])}</span><b>${money(items[p[0]]*p[2])}</b></div>`).join('')||'<div class="mute small">No products selected.</div>'}</div>
       <div class="row" style="justify-content:space-between;margin-top:8px"><b>Total retail value</b><b class="score" style="font-size:24px">${money(total)}</b></div>
@@ -1335,8 +1626,9 @@ function vWs(key){
   }
   if (S.tab==='concept'){
     const c = w.concept;
+    if (!peer && w.req.status!=='accepted') h += `<div class="card fx" style="margin-bottom:16px"><div class="row"><span class="badge warn">Terms not yet agreed</span><span class="sp"></span><button class="btn sm" data-do="tab" data-v="brief">Open proposal</button></div><p class="small mute" style="margin-top:8px">The proposal is still “${STAT[w.req.status].toLowerCase()}”. You can draft a concept now, but it stays a draft until both sides agree on the terms.</p></div>`;
     h += `<div class="card fx"><div class="row"><h3>Collaboration concept</h3><span class="sp"></span><button class="btn pri" data-do="gen">${ico('spark')}${c?'Regenerate':'Generate concept'}</button></div>
-    <p class="small mute" style="margin-top:6px">Demo generator: builds the concept from the brief${peer?'':' and package'} with fixed templates. It does not call a live AI service and does not publish anything.</p></div>`;
+    <p class="small mute" style="margin-top:6px">Demo generator: builds the concept from the brief${peer?'':' and sample box'} with fixed templates. It does not call a live AI service and does not publish anything.</p></div>`;
     if (c) h += `<div class="grid g2" style="margin-top:16px;align-items:start"><div class="card fx"><span class="badge">Concept</span><h2 style="margin:8px 0">${esc(c.title)}</h2><p>${esc(c.logline)}</p>
       <div class="small mute" style="margin-top:10px">Storyboard</div><ol style="padding-left:18px;margin:6px 0">${c.beats.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
       <div class="small mute" style="margin-top:10px">Draft caption (editable)</div><textarea data-bind="concept.caption" data-key="${key}" rows="4">${esc(c.caption)}</textarea>
@@ -1359,24 +1651,28 @@ function vCelebrate(key){
   <div class="ovk">${ico('spark')}It's a</div><h1>Mutual <em>Match!</em></h1><p class="mute">You and ${esc(o.name)} are both interested in collaborating.</p>
   <div class="mcards">${card(m)}<div class="heart">${heartFill}</div>${card(o)}</div>
   <div class="row" style="justify-content:center;gap:10px"><span class="chipx">${ico('users')}${sc.total}% Compatibility</span><span class="chipx">${ico('spark')}${aud}</span><span class="chipx">${ico('layers')}${cre}</span></div>
-  <div class="row" style="justify-content:center;margin-top:20px"><button class="btn pri" style="padding:13px 26px" data-do="cel" data-v="msgs">${ico('inbox')}Send a message</button><button class="btn" style="padding:13px 26px" data-do="cel" data-v="brief">${ico('layers')}Start a collaboration</button></div>
+  <div class="row" style="justify-content:center;margin-top:20px"><button class="btn pri" style="padding:13px 26px" data-do="cel" data-v="msgs">${ico('inbox')}Send a message</button><button class="btn" style="padding:13px 26px" data-do="cel" data-v="brief">${ico('layers')}${peer?'Start a collaboration':'Open the proposal'}</button></div>
   <p style="margin-top:12px"><button class="link" data-do="cel" data-v="close">Continue browsing ${ico('arrow')}</button></p></div></div>`;
 }
 
 /* ---------- shell ---------- */
 const NAV = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['projects','Projects'],['calendar','Calendar'],['analytics','Analytics'],['profile','Profile']];
+const NAV_MGR = [['mgr','Overview'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['roster','Roster']];
+const navIco = k => k==='mgr' ? 'home' : k==='roster' ? 'profile' : k;
 function shell(content, fit){
   const mt = myMatches().length, unread = S.notes.filter(n=>n.to===S.acct).length;
-  const v = S.view, cur = v.startsWith('ws:') ? 'projects' : v.startsWith('p:') ? 'discover' : v;
+  const v = S.view, cur = v.startsWith('ws:') ? (S.mgr ? 'mgr' : 'projects') : v.startsWith('p:') ? 'discover' : v;
   const badge = k => k==='matches' && mt ? `<span class="cnt">${mt}</span>` : k==='inbox' && unread ? `<span class="cnt">${unread}</span>` : '';
-  const rail = NAV.map(n=>`<button class="nb ${cur===n[0]?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0]==='inbox'?'inbox':n[0])}${n[1]}${badge(n[0])}</button>`).join('');
-  const bottom = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['more','More']].map(n=>`<button class="${cur===n[0]||(n[0]==='more'&&['projects','calendar','analytics','profile','settings'].includes(cur))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0])}${n[1]}${badge(n[0])}</button>`).join('');
-  const menu = S.menu ? `<div class="menu" role="menu"><div class="mh">Switch demo account</div>${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>g[1].map(o=>`<button class="${o.id===S.acct?'on':''}" data-do="acct" data-v="${o.id}"><span class="av" style="${artVars(o)};width:30px;height:30px;font-size:11px">${mono(o)}</span>${esc(o.name)}<span class="small mute" style="margin-left:auto">${g[0].slice(0,-1)}</span></button>`).join('')).join('')}<hr><button data-do="nav" data-v="profile">${ico('profile')}My profile</button><button data-do="nav" data-v="settings">${ico('gear')}Account settings</button><button data-do="theme">${ico(isDark()?'sun':'moon')}${isDark()?'Light':'Dark'} mode</button><button data-do="reset">${ico('reset')}Reset demo</button><button data-do="logout">${ico('logout')}Sign out</button></div>` : '';
+  const rail = (S.mgr ? NAV_MGR : NAV).map(n=>`<button class="nb ${cur===n[0]?'on':''}" data-do="nav" data-v="${n[0]}">${ico(navIco(n[0]))}${n[1]}${badge(n[0])}</button>`).join('');
+  const bottom = (S.mgr ? NAV_MGR : [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['more','More']]).map(n=>`<button class="${cur===n[0]||(n[0]==='more'&&['projects','calendar','analytics','profile','settings'].includes(cur))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(navIco(n[0]))}${n[1]}${badge(n[0])}</button>`).join('');
+  const mgrEntry = `<button class="${S.mgr?'on':''}" data-do="mgrlogin"><span class="av" style="--a1:#7C68D6;--a2:#B9A9F2;width:30px;height:30px;font-size:11px">DM</span>${MGR.name}<span class="small mute" style="margin-left:auto">Manager</span></button>`;
+  const acctAv = S.mgr ? `<span class="av" style="--a1:#7C68D6;--a2:#B9A9F2">DM</span><span class="nm">${MGR.name}</span>` : `<span class="av" style="${artVars(me())}">${mono(me())}</span><span class="nm">${esc(me().name)}</span>`;
+  const menu = S.menu ? `<div class="menu" role="menu"><div class="mh">Switch demo account</div>${mgrEntry}${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>g[1].map(o=>`<button class="${o.id===S.acct&&!S.mgr?'on':''}" data-do="acct" data-v="${o.id}"><span class="av" style="${artVars(o)};width:30px;height:30px;font-size:11px">${mono(o)}</span>${esc(o.name)}<span class="small mute" style="margin-left:auto">${g[0].slice(0,-1)}</span></button>`).join('')).join('')}<hr><button data-do="nav" data-v="profile">${ico('profile')}My profile</button><button data-do="nav" data-v="settings">${ico('gear')}Account settings</button><button data-do="theme">${ico(isDark()?'sun':'moon')}${isDark()?'Light':'Dark'} mode</button><button data-do="reset">${ico('reset')}Reset demo</button><button data-do="logout">${ico('logout')}Sign out</button></div>` : '';
   return `<div class="shell"><aside class="rail"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div>${rail}<button class="promo" data-do="nav" data-v="discover"><span>From match<br>to campaign.</span><i>${ico('arrow')}</i></button></aside>
   <header class="topbar"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div><div class="search">${ico('search')}<input id="q" type="search" placeholder="Search artists or brands" aria-label="Search" value="${esc(S.filt.q||'')}"></div><span class="sp"></span><span class="badge warn" style="white-space:nowrap">Demo</span>
    ${themeBtn('bell tbtn')}<button class="bell gearb" data-do="nav" data-v="settings" aria-label="Account settings" title="Account settings">${ico('gear')}</button>
    <button class="bell" data-do="nav" data-v="inbox" aria-label="Notifications">${ico('bell')}${unread?'<i class="dotb"></i>':''}</button>
-   <button class="acct" data-do="menu" aria-label="Account menu" aria-haspopup="true"><span class="av" style="${artVars(me())}">${mono(me())}</span><span class="nm">${esc(me().name)}</span>${ico('chev')}</button>${menu}</header>
+   <button class="acct" data-do="menu" aria-label="Account menu" aria-haspopup="true">${acctAv}${ico('chev')}</button>${menu}</header>
   <main class="content ${fit?'fit':''}">${content}</main><nav class="bottom" aria-label="Main">${bottom}</nav></div>`;
 }
 
@@ -1386,27 +1682,31 @@ function validView(){
   const v = S.view;
   if (v.startsWith('ws:')) { const k = v.slice(3), p = k.split('|'); return p.length===2 && byId(p[0]) && byId(p[1]) && p.includes(S.acct); }
   if (v.startsWith('p:')) return !!byId(v.slice(2));
+  if (v==='mgr' || v==='roster') return S.mgr;
   return ['home','discover','matches','inbox','projects','calendar','analytics','profile','more','settings'].includes(v);
 }
 function render(){
   const root = $('#root');
   if (!S.acct){ root.className = lastView==='land' ? '' : 'anim-page'; lastView = 'land'; root.innerHTML = vLanding(); return; }
+  if (S.mgr && !MGR.artists.includes(S.acct)) S.mgr = false;
   if (!validView()) S.view = 'home';
+  if (S.mgr && S.view==='home') S.view = 'mgr';
   const v = S.view; let c, fit = false;
-  if (v==='home') c = vHome(); else if (v==='discover'){ c = vDiscover(); fit = true; } else if (v==='matches') c = vMatches();
+  if (v==='mgr') c = vMgr(); else if (v==='roster') c = vRoster(); else if (v==='home') c = vHome(); else if (v==='discover'){ c = vDiscover(); fit = true; } else if (v==='matches') c = vMatches();
   else if (v==='inbox') c = vInbox(); else if (v==='projects') c = vProjects(); else if (v==='calendar') c = vCalendar(); else if (v==='analytics') c = vAnalytics();
   else if (v==='more') c = vMore(); else if (v==='settings') c = vSettings(); else if (v==='profile') c = vProfile(me(), true); else if (v.startsWith('p:')) c = vProfile(byId(v.slice(2)), v.slice(2)===S.acct); else c = vWs(v.slice(3));
   if (me().type==='brand') S.flags.wasBrand = true;
   if (v==='discover') S.flags.discovered = true;
+  if (v==='mgr') S.flags.mgr = true;
   if (S.analysis) S.flags.analysis = true;
   if (Object.values(S.matches).length && me().type==='artist') S.flags.artistConnected = true;
-  if (v.startsWith('ws:')){ S.flags.ws = true; const w = S.ws[v.slice(3)]; if (w && Object.keys(w.pkg.items).length) S.flags.pkg = true; if (w && w.concept) S.flags.concept = true; }
+  if (v.startsWith('ws:')){ S.flags.ws = true; const w = S.ws[v.slice(3)]; if (w && w.pkg && Object.keys(w.pkg.items).length) S.flags.pkg = true; if (w && w.concept) S.flags.concept = true; }
   const viewSig = v + '|' + S.tab + '|' + S.acct, cardSig = v==='discover' ? ((dq()[0]||{}).id||'none') + '|' + dType() + '|' + S.acct : '';
   const cls = []; if (viewSig !== lastView) cls.push('anim-page'); if (v==='discover' && cardSig !== lastCard) cls.push('anim-card');
   lastView = viewSig; lastCard = cardSig;
   root.className = cls.join(' ');
   const keep = document.querySelector('.content'), top = keep ? keep.scrollTop : 0, same = !cls.includes('anim-page');
-  root.innerHTML = shell(c, fit) + (S.celebrate && S.matches[S.celebrate] ? vCelebrate(S.celebrate) : '');
+  root.innerHTML = shell(mgrBar() + c, fit) + (S.celebrate && S.matches[S.celebrate] ? vCelebrate(S.celebrate) : '');
   if (same){ const k2 = document.querySelector('.content'); if (k2) k2.scrollTop = top; }
   wireCard(); save();
 }
@@ -1453,11 +1753,26 @@ document.addEventListener('click', e => {
     case 'menu': S.menu = !S.menu; break;
     case 'cel': { const key = S.celebrate; S.celebrate = null; if (d.v!=='close'){ S.view = 'ws:'+key; S.tab = d.v; } break; }
     case 'role': S.role = d.v || null; break;
-    case 'login': S.acct = d.v; S.view = 'home'; S.dt = null; S.filt = {}; break;
-    case 'acct': S.acct = d.v; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; S.view = 'home'; S.back = null; break;
-    case 'logout': S.acct = null; S.role = null; break;
-    case 'nav': S.view = d.v; S.analysis = false; S.sheet = false; break;
+    case 'login': S.mgr = false; S.acct = d.v; S.view = 'home'; S.dt = null; S.filt = {}; clr(); break;
+    case 'acct': S.mgr = false; S.acct = d.v; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; S.view = 'home'; S.back = null; clr(); break;
+    case 'logout': S.acct = null; S.role = null; S.mgr = false; clr(); break;
+    case 'nav': S.view = d.v; S.analysis = false; S.sheet = false; clr(); break;
     case 'prof': S.back = S.view; S.view = 'p:'+d.v; S.sheet = false; break;
+    case 'mgrlogin': S.mgr = true; S.acct = (S.mgrAct && MGR.artists.includes(S.mgrAct)) ? S.mgrAct : MGR.artists[0]; S.role = null; S.view = 'mgr'; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; S.back = null; clr(); S.flags.mgr = true; break;
+    case 'actfor': S.acct = d.v; S.mgrAct = d.v; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; if (S.view.startsWith('ws:') || S.view.startsWith('p:')) S.view = 'mgr'; clr(); break;
+    case 'mgropen': S.acct = d.a; S.mgrAct = d.a; S.view = 'ws:'+d.v; S.tab = 'brief'; clr(); break;
+    case 'asartist': S.mgr = false; S.acct = d.v; S.view = d.k ? 'ws:'+d.k : 'home'; S.tab = 'brief'; clr(); break;
+    case 'mfa': S.mf.a = d.v; break;
+    case 'mfg': S.mf.g = S.mf.g===d.v ? 'all' : d.v; break;
+    case 'pol': { const p = S.pol[d.v] = S.pol[d.v] || {}; p.direct = !p.direct; break; }
+    case 'sendprop': sendProposal(k); break;
+    case 'rsp': S.rsp = S.rsp===d.v ? null : d.v; S.cd = {}; S.rs = null; S.rt = ''; break;
+    case 'reason': S.rs = d.v; break;
+    case 'rsend': respond(k, d.v); break;
+    case 'approve': approvePending(k); break;
+    case 'unpend': w.req.pending = null; toast('Returned to your manager'); break;
+    case 'reopen': w.req.status = 'draft'; w.req.deadline = null; w.req.pending = null; clr(); break;
+    case 'boxreq': { const side = mySide(); w.box = {status:side==='artist'?'requested':'offered', by:S.acct, via:S.mgr && side==='artist', at:Date.now()}; w.pkg.ok = okInit(k); note(otherOf(k).id, `${me().name} ${side==='artist'?'requested':'offered'} a sample box.`, 'ws:'+k); toast(side==='artist'?'Sample box requested':'Sample box offered'); break; }
     case 'back': S.view = (S.back && !S.back.startsWith('p:')) ? S.back : 'discover'; break;
     case 'act': doAction(d.k, d.v); return;
     case 'undo': undo(); return;
@@ -1470,18 +1785,18 @@ document.addEventListener('click', e => {
     case 'clearfilt': S.filt = {}; break;
     case 'clearq': S.filt.q = ''; break;
     case 'resetpass': { const a = myAct(); Object.keys(a).forEach(i => { if (a[i]==='pass') delete a[i]; }); break; }
-    case 'ws': S.view = 'ws:'+d.v; S.tab = 'brief'; break;
-    case 'wsm': S.view = 'ws:'+d.v; S.tab = 'msgs'; break;
-    case 'tab': S.tab = d.v; break;
+    case 'ws': S.view = 'ws:'+d.v; S.tab = 'brief'; clr(); break;
+    case 'wsm': S.view = 'ws:'+d.v; S.tab = 'msgs'; clr(); break;
+    case 'tab': S.tab = d.v; clr(); break;
     case 'qty': { const it = w.pkg.items; it[d.v] = Math.max(0, (it[d.v]||0) + Number(d.d)); if(!it[d.v]) delete it[d.v]; w.pkg.ok = okInit(k); break; }
     case 'sample': w.pkg.items = {...SAMPLE_PKG[k]}; w.pkg.ok = okInit(k); break;
     case 'clearpkg': w.pkg.items = {}; w.pkg.ok = okInit(k); break;
     case 'pkgok': w.pkg.ok[d.v] = !w.pkg.ok[d.v]; break;
     case 'cok': w.cok[d.v] = !w.cok[d.v]; break;
-    case 'gen': w.concept = makeConcept(k); w.cok = okInit(k); w.sched = null; toast('Concept drafted from the brief'+(w.peer?'':' and package')); break;
+    case 'gen': w.concept = makeConcept(k); w.cok = okInit(k); w.sched = null; toast('Concept drafted from the brief'+(w.peer?'':' and sample box')); break;
     case 'sched': { const v = $('#schedDate').value; if (!v) return toast('Pick a date first'); w.sched = {date:v}; toast('Draft scheduled (not published)'); break; }
     case 'send': { const i = $('#msgIn'); if (!i.value.trim()) return; w.msgs.push({from:S.acct, text:i.value.trim().slice(0,500), at:Date.now()}); const other = k.split('|').find(z=>z!==S.acct); note(other, `New message from ${me().name}.`, 'ws:'+k); break; }
-    case 'reset': if (!confirm('Clear all demo state?')) return; S = fresh(); S.menu = false; S.sheet = false; lastView = null; break;
+    case 'reset': if (!confirm('Clear all demo state?')) return; S = fresh(); S.menu = false; S.sheet = false; seedDemo(); lastView = null; break;
   }
   render();
 });
@@ -1490,9 +1805,18 @@ document.addEventListener('change', e => {
   if (t.dataset.sel === 'filt'){ (S.filt = S.filt||{})[t.dataset.f] = t.value; render(); return; }
   if (t.dataset.bind){
     const w = wsOf(t.dataset.key), [g, f] = t.dataset.bind.split('.'), key = t.dataset.key;
-    if (g==='brief'){ w.brief[f] = t.value; w.touched = true; } else if (g==='pkg'){ w.pkg.budget = Math.max(0, Number(t.value)||0); w.pkg.ok = okInit(key); } else if (g==='concept' && w.concept){ w.concept.caption = t.value; w.cok = okInit(key); }
+    if (g==='brief'){ w.brief[f] = t.value; w.touched = true; } else if (g==='req'){ w.req[f] = t.value; } else if (g==='rights'){ w.req.rights[f] = t.value; } else if (g==='pkg'){ w.pkg.budget = Math.max(0, Number(t.value)||0); w.pkg.ok = okInit(key); } else if (g==='concept' && w.concept){ w.concept.caption = t.value; w.cok = okInit(key); }
     render();
   }
+});
+/* typing is stored silently (no re-render), so text is never lost while someone writes */
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset; if (!d) return;
+  if (d.cd) S.cd[d.cd] = t.value;
+  else if (d.rt) S.rt = t.value;
+  else if (d.inp){ const w = wsOf(d.key); if (d.inp==='note') w.req.note = t.value; else if (d.inp==='win') w.req.win = Number(t.value) || 7; else if (d.inp==='inotes') w.req.inotes = t.value; }
+  else return;
+  save();
 });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'q' && e.key === 'Enter' && S.acct){ S.filt = {q:e.target.value.trim()}; S.view = 'discover'; S.dt = null; render(); return; }
@@ -1514,6 +1838,8 @@ function wireCard(){
     const c = dq()[0]; if (!c) return; if (dx > 110) doAction('connect', c.id); else if (dx < -110) doAction('pass', c.id); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
+if (!S.seeded) seedDemo();
+if (S.mgr && !MGR.artists.includes(S.acct)) S.mgr = false;
 render();
 
 /* friendly dropdown menu for filter chips (replaces the plain system list) */
