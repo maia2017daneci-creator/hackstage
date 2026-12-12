@@ -1,21 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="rue47">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="hsl(214 52% 30%)"/><stop offset="1" stop-color="hsl(350 58% 12%)"/></linearGradient>
-<radialGradient id="glow" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="hsl(214 80% 62% / 0.55)"/><stop offset="1" stop-color="hsl(214 80% 62% / 0)"/></radialGradient>
-</defs>
-<rect width="800" height="860" fill="url(#bg)"/><rect width="800" height="860" fill="url(#glow)"/>
-
-<circle cx="400" cy="420" r="260" fill="hsl(214 70% 60% / 0.18)"/>
-<g transform="translate(400 430)">
-<path d="M-300 100 L-300 40 C-300 -20 -250 -40 -200 -40 L-120 -60 C-60 -90 -20 -170 20 -180 C80 -190 110 -130 150 -90 C200 -40 300 -10 320 60 L320 100 Z" fill="hsl(350 62% 82%)"/>
-<path d="M-120 -60 C-60 -90 -20 -170 20 -180 C50 -185 70 -165 90 -140 C40 -110 -20 -60 -120 -60Z" fill="hsl(214 80% 60%)"/>
-<path d="M-30 -120 l60 30 M-10 -150 l60 30 M10 -165 l50 25" stroke="hsl(350 50% 20%)" stroke-width="7" stroke-linecap="round"/>
-<path d="M-250 50 C-120 10 60 10 260 40" stroke="hsl(214 80% 55%)" stroke-width="14" fill="none" stroke-linecap="round"/>
-<path d="M-320 100 H330 V150 C330 175 310 185 290 185 H-290 C-310 185 -320 170 -320 150Z" fill="hsl(350 25% 96%)"/>
-<path d="M-320 130 H330" stroke="hsl(214 50% 55%)" stroke-width="6"/>
-<circle cx="-230" cy="-5" r="13" fill="hsl(350 50% 20%)"/></g>
-<rect x="250" y="130" width="300" height="120" rx="20" fill="hsl(350 50% 12% / 0.75)" stroke="hsl(214 80% 75%)" stroke-width="5"/>
-<text x="400" y="190" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="30" letter-spacing="8" fill="hsl(214 80% 80%)">DROP 47</text>
-<text x="400" y="228" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" letter-spacing="6" fill="hsl(350 40% 85%)">RUE 47 · TIMIȘOARA</text>
-<text x="400" y="800" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="60" letter-spacing="14" fill="hsl(214 70% 92%)">RUE 47</text>
+<defs><filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>
+<rect width="800" height="860" fill="hsl(40 35% 92%)"/>
+<text x="40" y="640" font-family='Arial,Helvetica,sans-serif' font-weight="800" font-size="640" fill="hsl(355 80% 48%)" textLength="720" lengthAdjust="spacingAndGlyphs" >47</text><text x="60" y="140" font-family='Arial,Helvetica,sans-serif' font-weight="800" font-size="70" letter-spacing="14" text-anchor="start" fill="hsl(350 30% 10%)">RUE</text><rect x="60" y="165" width="150" height="8" fill="hsl(350 30% 10%)"/><rect x="60" y="700" width="680" height="100" fill="hsl(350 30% 10%)"/><text x="400" y="762" font-family='Arial,Helvetica,sans-serif' font-weight="800" font-size="22" letter-spacing="2" text-anchor="middle" fill="hsl(40 35% 92%)">DROP 047 · TIMIȘOARA · NO RESTOCK</text>
+<rect width="800" height="860" filter="url(#n)" opacity="0.1" style="mix-blend-mode:overlay"/>
 </svg>
