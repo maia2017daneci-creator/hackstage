@@ -95,6 +95,52 @@ aside.ins{border-left:1px solid var(--line);padding:22px 18px;background:var(--r
 .chk span.dot{flex:none;width:16px;height:16px;border:1px solid var(--mute);border-radius:50%;margin-top:2px}
 .chk.done span.dot{background:var(--acc);border-color:var(--acc)}
 .chk.done{color:var(--mute)}
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.dtitle{font-size:clamp(34px,5vw,54px);line-height:1}
+.seg{display:inline-flex;background:var(--panel2);border-radius:99px;padding:4px}
+.seg span{padding:8px 22px;border-radius:99px;color:var(--mute);font-weight:600}
+.seg span.on{background:var(--acc);color:var(--onacc)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.chip{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 4px 0 14px;height:40px;font-weight:500;position:relative}
+button.chip{padding:0 16px;cursor:pointer}
+.chip.on{border-color:var(--acc);background:var(--accsoft)}
+.chip select{appearance:none;-webkit-appearance:none;background-color:transparent;border:0;padding:0 26px 0 0;height:38px;font-weight:500;cursor:pointer;max-width:150px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.chip .ico{margin-right:6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start;margin-top:10px}
+.stage{position:relative;max-width:430px;margin:22px auto 0;padding:0 14px}
+.dback{position:absolute;left:14px;right:14px;top:0;height:430px;border-radius:32px;background:var(--accsoft);border:1px solid var(--line)}
+.dback.b1{transform:rotate(6deg) translate(18px,6px);opacity:.7}
+.dback.b2{transform:rotate(-8deg) translate(-14px,10px);opacity:.5}
+#card{position:relative}
+.dcard{position:relative;height:430px;border-radius:32px;overflow:hidden;transform:rotate(-3.5deg);box-shadow:0 24px 50px rgba(80,60,140,.28);background:var(--panel2)}
+.dcard .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none}
+.dtype{position:absolute;left:16px;top:16px;z-index:4;background:rgba(255,255,255,.9);color:#2A2540;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.08em}
+.dsave{position:absolute;right:16px;top:16px;z-index:4;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2A2540;display:grid;place-items:center}
+.dsave .ico,.rb .ico{margin:0}
+.dinfo{position:absolute;left:14px;right:14px;bottom:14px;z-index:4;background:rgba(255,255,255,.94);color:#2A2540;border-radius:24px;padding:16px 16px 14px;display:flex;gap:12px;align-items:flex-end;box-shadow:0 8px 24px rgba(40,20,90,.18)}
+html[data-theme=dark] .dinfo{background:rgba(42,37,64,.95);color:#F3F0FA}
+.dinfo .mute{color:inherit;opacity:.65}
+.dinfo .tag{background:rgba(124,104,214,.14)}
+.dname{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:28px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}
+.dscore{flex:none;width:78px;height:78px;border-radius:22px;background:var(--acc2);color:#2A2540;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(124,104,214,.4)}
+.dscore b{font-family:"Space Grotesk",sans-serif;font-size:24px;line-height:1}
+.dscore span{font-size:12px;font-weight:600}
+.rbs{display:flex;justify-content:center;align-items:flex-start;gap:26px;margin-top:34px}
+.rbs>div{text-align:center}
+.rbs small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+.rb{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);font-size:22px;display:inline-grid;place-items:center}
+.rb:hover{border-color:var(--acc)}
+.rb.big{width:70px;height:70px;background:var(--acc);color:var(--onacc);border-color:var(--acc);font-size:28px;margin-top:-6px}
+.mi{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:var(--shadow)}
+.seg2{display:flex;gap:4px;background:var(--panel2);border-radius:99px;padding:4px}
+.seg2 button{flex:1;border:0;background:none;border-radius:99px;padding:9px 10px;font-weight:600;color:var(--mute)}
+.seg2 button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.mi .big{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:52px;line-height:1.1;margin-bottom:6px}
+.irow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.irow .ico{width:16px;height:16px;margin-right:8px;color:var(--acc)}
+.idea{background:var(--panel2);border-radius:12px;padding:10px 14px;margin:6px 0;font-size:14px}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:8px 0 0;cursor:pointer}
+@media (max-width:1000px){.dgrid{grid-template-columns:1fr}.dcard,.dback{height:420px}}
 @media (max-width:1100px){.app.has-ins{grid-template-columns:200px minmax(0,1fr)}aside.ins{display:none}}
 @media (max-width:760px){
  .app,.app.has-ins{grid-template-columns:1fr}
@@ -298,7 +344,7 @@ function breakdown(sc, full){
 const ART = {saintvero:['#8E7CE0','#E7A7D0'],kilobanks:['#5E6FD8','#9DB7F0'],milarouge:['#9B7BE0','#F0A9C8'],drewstatic:['#6E8BE8','#B79BF0'],nicosantosjr:['#C48BE0','#F3B3A6'],offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
 const artVars = o => `--a1:${ART[o.id][0]};--a2:${ART[o.id][1]}`;
 const mono = o => o.name.replace(/[^A-Z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2);
-const ICONS = {home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',inbox:'<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const ICONS = {home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',discover:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',matches:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',inbox:'<path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',dot:'<circle cx="12" cy="12" r="4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 function setTheme(t){ document.documentElement.setAttribute('data-theme', t); try{ localStorage.setItem('matchd-theme', t); }catch(e){} }
 try{ setTheme(localStorage.getItem('matchd-theme') || 'light'); }catch(e){ setTheme('light'); }
@@ -336,36 +382,59 @@ function vHome(){
   <div class="card" style="margin-top:14px"><h3>Active projects</h3><div class="list" style="margin-top:8px">${mt.length ? mt.map(x => { const o = byId(x.key.split('|').find(i=>i!==S.acct)); return `<div><div><b>${esc(m.name)} × ${esc(o.name)}</b><div class="small mute">Shared workspace · ${wsOf(x.key).concept?'concept drafted':'brief open'}</div></div><button class="btn sm pri" data-do="ws" data-v="${x.key}">Open workspace</button></div>`; }).join('') : '<div class="mute small">No project yet. A workspace opens after a mutual match.</div>'}</div></div>`;
 }
 
+const rate = v => v>=.8?'Excellent':v>=.65?'Strong':v>=.5?'Good':'Moderate';
+function dq(){
+  const f = S.filt = S.filt || {};
+  return queue().filter(o => (!f.g || o.interests.includes(f.g)) && (!f.l || o.regions.includes(f.l)) && (!f.a || o.identity.includes(f.a)));
+}
+function opts(list, cur, label, fk){
+  const u = [...new Set(list)].sort();
+  return `<label class="chip ${cur?'on':''}"><select data-sel="filt" data-f="${fk}" aria-label="${label}"><option value="">${label}</option>${u.map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(fk==='l'?REGION_LABEL[x]:x)}</option>`).join('')}</select></label>`;
+}
+function ideas(c){
+  if (c.type==='artist') return ['Capsule collection with '+c.name, 'Music video placement'];
+  const hero = c.catalogue && c.catalogue[0] ? c.catalogue[0][1] : 'a hero product';
+  return ['Short film featuring '+hero, 'Paid-partnership social series'];
+}
 function vDiscover(){
-  const q = queue(), c = q[0], a = myAct();
+  const f = S.filt = S.filt || {}, all = queue(), q = dq(), c = q[0], a = myAct();
   const passed = others().filter(o => a[o.id]==='pass');
-  let h = `<div class="row"><h2>Discover</h2><span class="sp"></span><span class="small mute">${q.length} left · ← pass · → connect · S save · Z undo · A analysis</span></div>`;
-  if (!c){
-    h += `<div class="card" style="margin-top:16px;text-align:center"><h3>You're all caught up</h3><p class="mute">No new profiles in the queue.</p>${passed.length?`<button class="btn" data-do="resetpass">Show ${passed.length} passed profile${passed.length>1?'s':''} again</button>`:''}</div>`;
-  } else {
-    const sc = pairScore(S.acct, c.id), theyLikeMe = (S.actions[c.id]||{})[S.acct]==='connect';
-    h += `<div class="card" id="card" style="margin-top:16px">
-      <div class="art" style="${artVars(c)};min-height:130px;margin-bottom:16px;padding:14px"><span class="pill">${c.type==='artist'?'Artist':'Brand'}</span><span class="mono">${mono(c)}</span></div>
-      <div class="row" style="gap:18px;align-items:flex-start"><div style="flex:1;min-width:200px">
-        <div class="row"><span class="badge">${c.type}</span>${theyLikeMe?'<span class="badge lime">Already interested in you</span>':''}<span class="badge warn">Synthetic</span></div>
-        <h1 style="font-size:34px;margin:10px 0 2px">${esc(c.name)}</h1><div class="mute small">${esc(c.meta)}</div>
-        <p style="margin:12px 0">${esc(c.bio)}</p>
-        <div class="small mute">Why it fits</div>
-        <div>${tags(c.type==='artist'?c.interests:c.interests, sc.parts[0].shared)}</div>
-        <div class="small mute" style="margin-top:8px">Strongest: ${esc(sc.strongest.label)} (${Math.round(sc.strongest.v*100)}) · Weakest: ${esc(sc.weakest.label)} (${Math.round(sc.weakest.v*100)})</div>
-      </div><div style="text-align:center">${scoreRing(sc.total,120)}<div class="small mute">Compatibility<br>Confidence: <b style="color:var(--ink)">${sc.confidence}</b></div></div></div>
-      <div style="margin-top:14px">${breakdown(sc, S.analysis)}</div>
-      ${S.analysis ? `<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' — excluded from the score; the remaining criteria are re-weighted ('+sc.coverage+'% of the weighting is covered).' : 'none'}</div>
-      <div class="small mute" style="margin-top:8px">Compatibility is not consent, and not a probability of success. Scores are calculated from structured synthetic inputs using the proposed weighting.</div>` : ''}
-      <div class="acts">
-        <button class="btn" data-do="act" data-k="pass" data-v="${c.id}">✕ Pass</button>
-        <button class="btn" data-do="act" data-k="save" data-v="${c.id}">★ Save</button>
-        <button class="btn" data-do="undo">↶ Undo</button>
-        <button class="btn" data-do="analysis">${S.analysis?'Hide':'View'} analysis</button>
-        <button class="btn pri" data-do="act" data-k="connect" data-v="${c.id}">Connect ✓</button></div></div>`;
-  }
   const saved = others().filter(o => a[o.id]==='save');
-  if (saved.length) h += `<div class="card" style="margin-top:14px"><h3>Shortlist</h3><div class="list" style="margin-top:8px">${saved.map(o => `<div><div><b>${esc(o.name)}</b> <span class="score">${pairScore(S.acct,o.id).total}</span></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('')}</div></div>`;
+  const O = others(), tgt = O[0] ? O[0].type : 'artist';
+  const chips = `<div class="chips">${opts(O.flatMap(o=>o.interests), f.g, 'Genre', 'g')}${opts(O.flatMap(o=>o.regions), f.l, 'Location', 'l')}${opts(O.flatMap(o=>o.identity), f.a, 'Audience', 'a')}<button class="chip ${S.showSaved?'on':''}" data-do="showsaved">${ico('save')}Saved${saved.length?` (${saved.length})`:''}</button>${(f.g||f.l||f.a)?'<button class="chip" data-do="clearfilt">Clear filters</button>':''}</div>`;
+  let h = `<div class="dhead"><div><h1 class="dtitle">Discover</h1><p class="mute" style="margin:2px 0 0">Swipe, save or connect with ${tgt}s curated for you.</p></div><div class="seg" title="You are shown the other side of the market"><span class="${tgt==='artist'?'on':''}">Artists</span><span class="${tgt==='brand'?'on':''}">Brands</span></div></div>${chips}`;
+  let left, right = '';
+  if (!c){
+    left = `<div class="card" style="text-align:center;margin-top:24px"><h3>${all.length?'No profiles match these filters':"You're all caught up"}</h3><p class="mute">${all.length?'Try clearing a filter.':'No new profiles in the queue.'}</p>${all.length?'<button class="btn" data-do="clearfilt">Clear filters</button>':''}${(!all.length&&passed.length)?`<button class="btn" data-do="resetpass">Show ${passed.length} passed profile${passed.length>1?'s':''} again</button>`:''}</div>`;
+  } else {
+    const sc = pairScore(S.acct, c.id), theyLikeMe = (S.actions[c.id]||{})[S.acct]==='connect', typ = c.type==='artist'?'Artist':'Brand';
+    left = `<div class="stage"><div class="dback b1"></div><div class="dback b2"></div><div id="card"><div class="dcard">
+      <div class="art" style="${artVars(c)};position:absolute;inset:0;border-radius:0;min-height:0"><span class="mono" style="font-size:240px;right:20px;top:20px;bottom:auto">${mono(c)}</span></div>
+      <img class="ph" alt="" src="img/${c.id}.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/${c.id}.jpg'}else{this.remove()}">
+      <span class="dtype">${c.type==='artist'?'♪':'◆'} ${typ.toUpperCase()}</span>
+      <button class="dsave" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save ${esc(c.name)}">${ico('save')}</button>
+      <div class="dinfo"><div style="flex:1;min-width:0"><div class="dname">${esc(c.name)}</div><div class="small mute">${esc(c.meta)}</div><div style="margin-top:8px">${c.interests.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${theyLikeMe?'<div class="small" style="color:var(--acc);font-weight:600;margin-top:4px">Already interested in you</div>':''}</div><div class="dscore"><b>${sc.total}%</b><span>Match</span></div></div>
+    </div></div></div>
+    <div class="rbs"><div><button class="rb" data-do="act" data-k="pass" data-v="${c.id}" aria-label="Pass">✕</button><small>← Pass</small></div><div><button class="rb" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button><small>Save</small></div><div><button class="rb big" data-do="act" data-k="connect" data-v="${c.id}" aria-label="Connect">♥</button><small>Connect →</small></div></div>
+    <p style="text-align:center;margin:8px 0 0"><button class="btn sm" data-do="undo">↶ Undo last</button></p>`;
+    const tab = S.itab==='about' ? 'about' : 'ins';
+    const rows = sc.parts.filter(p=>p.v!=null).slice(0,3).map(p=>`<div class="irow"><span>${ico('dot')}${esc(p.label)}</span><b>${rate(p.v)} · ${Math.round(p.v*100)}%</b></div>`).join('');
+    right = `<aside class="mi"><div class="seg2"><button class="${tab==='ins'?'on':''}" data-do="itab" data-v="ins">✦ Match Insights</button><button class="${tab==='about'?'on':''}" data-do="itab" data-v="about">About</button></div>` + (tab==='ins' ? `
+      <div class="small mute" style="margin-top:14px">Compatibility</div><div class="big">${sc.total}%</div><div class="bar" style="height:10px"><i style="width:${sc.total}%"></i></div>
+      <div class="small mute" style="margin-top:6px">Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the weighting covered</div>
+      <div style="margin-top:12px">${rows}</div>
+      <button class="link" data-do="analysis">${S.analysis?'Hide':'View'} full analysis (A)</button>
+      ${S.analysis ? `<div style="margin-top:8px">${breakdown(sc,true)}<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' - excluded; the rest is re-weighted.' : 'none'}</div><div class="small mute" style="margin-top:6px">Compatibility is not consent and not a probability of success. Scores are calculated from synthetic inputs.</div></div>` : ''}
+      <div style="margin-top:14px;font-weight:600">Collaboration ideas</div><div class="small mute" style="margin-bottom:6px">Suggested starting points</div>
+      ${ideas(c).map(i=>`<div class="idea">${esc(i)}</div>`).join('')}`
+    : `<p style="margin:14px 0 8px">${esc(c.bio)}</p><div class="small mute">Audience</div><div class="small">${c.age[0]}–${c.age[1]} · ${c.regions.map(r=>REGION_LABEL[r]).join(', ')}</div><div class="small mute" style="margin-top:8px">Interests</div>${tags(c.interests, sc.parts[0].shared)}<div class="small mute" style="margin-top:8px">Identity</div>${tags(c.identity, sc.parts[2].shared)}${c.catalogue?`<div class="small mute" style="margin-top:8px">Catalogue (fictional prices)</div>${c.catalogue.map(p=>`<div class="small row" style="justify-content:space-between"><span>${esc(p[1])}</span><span>${money(p[2])}</span></div>`).join('')}`:''}`)
+      + `<div class="row" style="margin-top:16px;flex-wrap:nowrap"><button class="btn pri" style="flex:1;padding:13px" data-do="act" data-k="connect" data-v="${c.id}">➤ Connect</button><button class="btn" style="padding:13px 16px" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button></div>
+      <details style="margin-top:16px"><summary class="small mute" style="cursor:pointer">Demo path</summary>${insights().replace(/<hr[\s\S]*$/,'')}</details></aside>`;
+  }
+  h += `<div class="dgrid"><div>${left}</div>${right}</div>`;
+  if (S.showSaved){
+    h += `<div class="card" style="margin-top:18px"><h3>Shortlist</h3><div class="list" style="margin-top:8px">${saved.length ? saved.map(o => `<div><div><b>${esc(o.name)}</b> <span class="score">${pairScore(S.acct,o.id).total}</span></div><div class="row"><button class="btn sm" data-do="act" data-k="pass" data-v="${o.id}">Pass</button><button class="btn sm pri" data-do="act" data-k="connect" data-v="${o.id}">Connect</button></div></div>`).join('') : '<div class="mute small">Nothing saved yet. Use the bookmark on a card.</div>'}</div></div>`;
+  }
   return h;
 }
 
@@ -485,7 +554,7 @@ function render(){
   if (S.analysis) S.flags.analysis = true;
   if (Object.values(S.matches).length && me().type==='artist') S.flags.artistConnected = true;
   if (v.startsWith('ws:')){ S.flags.ws = true; const w = S.ws[v.slice(3)]; if (w && Object.keys(w.pkg.items).length) S.flags.pkg = true; if (w && w.concept) S.flags.concept = true; }
-  root.innerHTML = shell(c, S.acct ? insights() : '') + (S.celebrate && S.matches[S.celebrate] ? vCelebrate(S.celebrate) : '');
+  root.innerHTML = shell(c, (S.acct && v!=='discover') ? insights() : '') + (S.celebrate && S.matches[S.celebrate] ? vCelebrate(S.celebrate) : '');
   wireCard(); save();
 }
 
@@ -517,6 +586,9 @@ document.addEventListener('click', e => {
     case 'act': doAction(d.k, d.v); return;
     case 'undo': undo(); return;
     case 'analysis': S.analysis = !S.analysis; break;
+    case 'itab': S.itab = d.v; break;
+    case 'showsaved': S.showSaved = !S.showSaved; break;
+    case 'clearfilt': S.filt = {}; break;
     case 'resetpass': { const a = myAct(); Object.keys(a).forEach(i => { if (a[i]==='pass') delete a[i]; }); break; }
     case 'ws': S.view = 'ws:'+d.v; S.tab = 'brief'; break;
     case 'tab': S.tab = d.v; break;
@@ -534,6 +606,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.sel === 'filt'){ (S.filt = S.filt||{})[t.dataset.f] = t.value; render(); return; }
   if (t.dataset.sel === 'acct'){ S.acct = t.value; if (S.view.startsWith('ws:') && !S.view.slice(3).split('|').includes(S.acct)) S.view = 'home'; S.analysis = false; render(); return; }
   if (t.dataset.bind){
     const w = wsOf(t.dataset.key), [g, f] = t.dataset.bind.split('.');
@@ -544,7 +617,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (!S.acct || S.view!=='discover') return;
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  const c = queue()[0], k = e.key.toLowerCase();
+  const c = dq()[0], k = e.key.toLowerCase();
   if (k==='z'){ undo(); return; }
   if (k==='a'){ S.analysis = !S.analysis; render(); return; }
   if (!c) return;
@@ -556,7 +629,7 @@ function wireCard(){
   el.addEventListener('pointerdown', e => { if (e.target.closest('button,textarea,input')) return; x0 = e.clientX; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (x0==null) return; const dx = e.clientX - x0; el.style.transition='none'; el.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`; });
   el.addEventListener('pointerup', e => { if (x0==null) return; const dx = e.clientX - x0; x0 = null; el.style.transition=''; el.style.transform='';
-    const c = queue()[0]; if (!c) return; if (dx > 110) doAction('connect', c.id); else if (dx < -110) doAction('pass', c.id); });
+    const c = dq()[0]; if (!c) return; if (dx > 110) doAction('connect', c.id); else if (dx < -110) doAction('pass', c.id); });
 }
 render();
 </script>
