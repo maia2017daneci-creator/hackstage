@@ -690,7 +690,42 @@ const BRANDS = [
   bio:'Sampling, festival activations and retail sales.',
   age:[18,30],regions:['US','UK','SEU','EEU'],interests:['festivals','gaming','nightlife','fitness','travel'],spend:1.5,
   identity:['festival-ready','nightlife','live-energy','social','community'],platforms:['TikTok','Instagram','Twitch'],
-  catalogue:[['energy','Energy drink',280],['electro','Electrolyte drink',320],['spark','Sparkling water',220],['decaf','Caffeine-free drink',350],['powder','Hydration powder',1800],['bottle','Bottle',2500],['cooler','Cooler bag',3500],['tee','T-shirt',3000]]}
+  catalogue:[['energy','Energy drink',280],['electro','Electrolyte drink',320],['spark','Sparkling water',220],['decaf','Caffeine-free drink',350],['powder','Hydration powder',1800],['bottle','Bottle',2500],['cooler','Cooler bag',3500],['tee','T-shirt',3000]]},
+ {id:"rue47",type:'brand',name:"RUE 47",meta:"Timișoara · Footwear",
+  bio:"Independent sneaker label focused on durable everyday shoes and small artist-led colourway drops. Campaign ideas: artist colourway, tour styling and sneaker launch content.",
+  age:[18,29],regions:["UK","WEU","CEU"],interests:["sneakers","streetwear","nightlife","festivals"],spend:2.5,
+  identity:["independent","streetwear","limited","social","understated"],platforms:["Instagram","TikTok"],
+  catalogue:[["court","Court sneakers",11000],["trail","Trail sneakers",14500],["canvas","Canvas sneakers",7500],["socks","Socks",1400],["laces","Laces",900],["care","Shoe care kit",2200]]},
+ {id:"frame06",type:'brand',name:"FRAME 06",meta:"Iași · Imaging & creator gear",
+  bio:"Compact equipment for shooting backstage footage, music videos and everyday creator content. Campaign ideas: behind-the-scenes series, creator tutorials and tour diaries.",
+  age:[18,32],regions:["US","UK","WEU","CEU"],interests:["photography","content creation","gaming","music production"],spend:2.5,
+  identity:["tech","studio-led","community","social","independent"],platforms:["YouTube","TikTok","Instagram"],
+  catalogue:[["cam","Pocket camera",24900],["lens","Phone lens kit",4900],["tripod","Mini tripod",3500],["led","LED light",5900],["strap","Camera strap",2500],["card","Memory card",2900]]},
+ {id:"stillform",type:'brand',name:"STILLFORM",meta:"București · Personal care",
+  bio:"Gender-neutral fragrance and grooming range designed for travel and daily routines. Campaign ideas: get-ready content, fragrance launch and backstage gifting.",
+  age:[18,30],regions:["SEU","WEU","UK","US"],interests:["beauty","fashion","travel","nightlife"],spend:2,
+  identity:["understated","editorial","social","premium","independent"],platforms:["Instagram","TikTok"],
+  catalogue:[["edp","Eau de parfum",7800],["travelfr","Travel fragrance",2400],["wash","Body wash",1800],["cleanser","Face cleanser",2200],["hand","Hand cream",1400],["pouch","Travel pouch",1900]]},
+ {id:"gate19",type:'brand',name:"GATE 19",meta:"Sibiu · Travel accessories",
+  bio:"Modular luggage and practical accessories for touring musicians and frequent travellers. Campaign ideas: tour diary, travel packing content and co-branded accessories.",
+  age:[20,35],regions:["US","UK","SEU","WEU"],interests:["travel","festivals","technology","fashion"],spend:2.5,
+  identity:["festival-ready","understated","independent","premium","travel"],platforms:["Instagram","YouTube"],
+  catalogue:[["suitcase","Cabin suitcase",18900],["weekender","Weekender bag",9500],["cubes","Packing cubes",3200],["techpouch","Tech pouch",2800],["passport","Passport sleeve",2000],["tag","Luggage tag",1200]]},
+ {id:"lowkey",type:'brand',name:"LOWKEY OBJECTS",meta:"Cluj-Napoca · Jewellery & accessories",
+  bio:"Small-batch unisex jewellery with understated industrial forms and custom engraving. Campaign ideas: artist-designed pendant, editorial shoot and limited merchandise.",
+  age:[18,30],regions:["UK","WEU","US"],interests:["fashion","streetwear","photography","digital art"],spend:2.5,
+  identity:["understated","independent","editorial","premium","limited"],platforms:["Instagram","Pinterest","TikTok"],
+  catalogue:[["chain","Silver chain",9500],["ring","Signet ring",7500],["pendant","Pendant",5500],["bracelet","Bracelet",6500],["earrings","Earrings",4000],["case","Jewellery case",2500]]},
+ {id:"patchwork",type:'brand',name:"PATCHWORK PLAY",meta:"Brașov · Gaming accessories",
+  bio:"Customisable desktop and portable gaming gear for players who also follow music and streaming culture. Campaign ideas: artist gaming stream, custom keycaps and music-themed setup.",
+  age:[18,27],regions:["US","UK","CEU","EEU"],interests:["gaming","streaming","technology","hip-hop"],spend:2,
+  identity:["tech","gaming","community","social","independent"],platforms:["Twitch","YouTube","TikTok"],
+  catalogue:[["pad","Controller",6900],["kb","Mechanical keyboard",11900],["mouse","Mouse",4900],["mat","Desk mat",2900],["keys","Keycap set",3900],["ccase","Controller case",1900]]},
+ {id:"commonpress",type:'brand',name:"COMMON PRESS",meta:"Iași · Print & physical music culture",
+  bio:"Independent print studio selling collectible music-related objects and producing limited physical releases. Campaign ideas: limited release artwork, tour zines and signed collector editions.",
+  age:[18,34],regions:["UK","US","WEU","CEU"],interests:["photography","digital art","music production","fashion"],spend:2,
+  identity:["independent","editorial","underground","understated","limited"],platforms:["Instagram","TikTok","Pinterest"],
+  catalogue:[["print","Art print",3500],["zine","Photo zine",1800],["tote","Record tote",2400],["stand","Vinyl display stand",3200],["slip","Slipmat pair",2200],["note","Notebook",1600]]}
 ];
 const ALL = [...BRANDS, ...ARTISTS];
 const byId = id => ALL.find(x => x.id === id);
@@ -886,7 +921,7 @@ function undo(){
 }
 
 /* ---------- small pieces ---------- */
-const ART = {offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
+const ART = {offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6'],rue47:['#7C8FC9','#CFE0F2'],frame06:['#6A8FA8','#BFDDE6'],stillform:['#C58BB0','#F4D3E4'],gate19:['#8A8FD4','#E1D7F5'],lowkey:['#9A8AA8','#E3D3E8'],patchwork:['#7A6FD0','#C5C0F2'],commonpress:['#B08C9A','#EBD3D9']};
 const ART_POOL = [['#8E7CE0','#E7A7D0'],['#5E6FD8','#9DB7F0'],['#9B7BE0','#F0A9C8'],['#6E8BE8','#B79BF0'],['#C48BE0','#F3B3A6'],['#7B8CE6','#CFA9EE'],['#A58AE8','#F2B8D0'],['#6F7FD0','#A8C4EE']];
 const artCol = id => ART[id] || (ART[id] = ART_POOL[[...id].reduce((n,c)=>n+c.charCodeAt(0),0) % ART_POOL.length]);
 const artVars = o => `--a1:${artCol(o.id)[0]};--a2:${artCol(o.id)[1]}`;
