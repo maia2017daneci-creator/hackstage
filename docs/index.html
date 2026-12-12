@@ -515,6 +515,8 @@ html[data-theme=dark] .pg.v .focus{background:linear-gradient(110deg,var(--accso
 html[data-theme=dark]{color-scheme:dark}
 @media(max-width:720px){.pg.v .pcover{height:170px}.pg.v .ptag{right:16px;top:16px;font-size:10px;letter-spacing:.22em;max-width:62%}}
 
+.avatar .aph.svgph{mix-blend-mode:normal;object-position:center}
+
 </style>
 </head>
 <body>
@@ -1040,8 +1042,10 @@ const themeBtn = cls => `<button class="${cls||'btn sm'}" data-do="theme" aria-l
 function setTheme(t){ document.documentElement.setAttribute('data-theme', t); try{ localStorage.setItem('matchd-theme', t); }catch(e){} }
 try{ setTheme(localStorage.getItem('matchd-theme') || 'light'); }catch(e){ setTheme('light'); }
 function tags(arr, hits){ const h = (hits||[]).map(norm); return arr.map(t => `<span class="tag ${h.includes(norm(t))?'hit':''}">${esc(t)}</span>`).join(''); }
-const aph = o => o.gr ? `<img class="aph" alt="" src="img/${o.id}.jpg" onerror="this.remove()">` : '';
-const avatar = (o, cls) => `<div class="avatar ${cls||''}${o.gr?' hasph':''}" style="${artVars(o)}">${mono(o)}${aph(o)}</div>`;
+const BART = new Set(['offhours','sidechain','lateshift','rue47','frame06','stillform','gate19','lowkey','patchwork','commonpress']);
+const hasPh = o => !!o.gr || BART.has(o.id);
+const aph = o => o.gr ? `<img class="aph" alt="" src="img/${o.id}.jpg" onerror="this.remove()">` : (BART.has(o.id) ? `<img class="aph svgph" alt="" src="img/${o.id}.png" onerror="var n=+this.dataset.t||0;this.dataset.t=n+1;if(n===0){this.src='img/${o.id}.jpg'}else if(n===1){this.src='img/${o.id}.svg'}else{this.remove()}">` : '');
+const avatar = (o, cls) => `<div class="avatar ${cls||''}${hasPh(o)?' hasph':''}" style="${artVars(o)}">${mono(o)}${aph(o)}</div>`;
 const typeLabel = o => o.type==='artist' ? 'Artist' : 'Brand';
 const cityOf = o => (o.meta.split(' · ').find(x => /Romania/.test(x)) || o.meta.split(' · ')[0]);
 const rate = v => v>=.8?'Excellent':v>=.65?'Strong':v>=.5?'Good':v>=.25?'Moderate':'Low';
@@ -1049,7 +1053,7 @@ function sil(c){
   if (c.type === 'artist') return '<svg class="sil" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2250" stop-opacity=".78"/><stop offset="1" stop-color="#1A1438" stop-opacity=".9"/></linearGradient></defs><g fill="url(#jk)"><path d="M20 430C26 350 70 312 138 296l38-14h58l38 14c70 16 112 54 118 134z"/><circle cx="154" cy="122" r="32"/><circle cx="188" cy="98" r="36"/><circle cx="228" cy="104" r="34"/><circle cx="254" cy="140" r="30"/><circle cx="142" cy="158" r="28"/><ellipse cx="210" cy="176" rx="50" ry="66"/><rect x="190" y="226" width="44" height="64" rx="18"/></g><path d="M150 330l36-38M250 330l-36-38" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/><circle cx="262" cy="170" r="22" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/></svg>';
   return '<svg class="sil" viewBox="0 0 400 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2250" stop-opacity=".7"/><stop offset="1" stop-color="#1A1438" stop-opacity=".9"/></linearGradient></defs><g fill="url(#bg1)"><rect x="40" y="250" width="92" height="180" rx="10"/><rect x="268" y="214" width="96" height="216" rx="10"/><rect x="132" y="150" width="136" height="200" rx="14"/></g><path d="M166 150c0-44 68-44 68 0" fill="none" stroke="#2B2250" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none"><rect x="132" y="150" width="136" height="200" rx="14"/><path d="M160 210h80M160 232h50"/></g><circle cx="316" cy="108" r="38" fill="#fff" fill-opacity=".22"/></svg>';
 }
-const photo = c => `${sil(c)}<img class="ph" alt="" src="img/${c.id}.png" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/${c.id}.jpg'}else{this.remove()}">`;
+const photo = c => `${sil(c)}<img class="ph" alt="" src="img/${c.id}.png" onerror="var n=+this.dataset.t||0;this.dataset.t=n+1;if(n===0){this.src='img/${c.id}.jpg'}else if(n===1){this.src='img/${c.id}.svg'}else{this.remove()}">`;
 function breakdown(sc, full){
   return sc.parts.map(p => `<div class="crit"><div>${esc(p.label)} <span class="mute">${p.w}%</span></div><div class="bar ${p.v==null?'na':''}"><i style="width:${p.v==null?100:Math.round(p.v*100)}%"></i></div><div class="mute">${p.v==null?'n/a':Math.round(p.v*100)}</div></div>${full?`<div class="small mute" style="margin:-4px 0 6px">${esc(p.ev)}</div>`:''}`).join('');
 }
@@ -1247,7 +1251,7 @@ function vProfile(o, self){
    : [[`${o.age[0]}–${o.age[1]}`,'Audience age'],[o.regions.length,'Audience cities'],[SPEND_LABEL[o.spend],'Purchasing power'],[interests.length,'Collab types']];
   return `<div class="pg v" style="${vibeVars(o)}">${self?'':`<div class="row" style="margin-bottom:10px"><button class="btn sm" data-do="back">${ico('back')}Back</button></div>`}
   <div class="pcover fx" data-m="${vibeOf(o).m}" style="${artVars(o)}"><span class="ptag">${esc(vibeOf(o).tag)}</span></div>
-  <div class="phead card fx${o.gr?' hasph':''}">${avatar(o,'lg')}<div class="pinfo"><div class="row"><h1>${esc(o.name)}</h1><span class="vf" style="width:24px;height:24px">${ico('check')}</span>${o.gr?'<span class="badge">Global Records roster</span>':(self?'<span class="badge warn">Synthetic profile</span>':'')}</div><div class="mute">${typeLabel(o)} · ${esc(o.meta.split(' · ').slice(-1)[0])}</div><div class="mute small">${ico('pin')}${esc(cityOf(o))}</div></div>
+  <div class="phead card fx${hasPh(o)?' hasph':''}">${avatar(o,'lg')}<div class="pinfo"><div class="row"><h1>${esc(o.name)}</h1><span class="vf" style="width:24px;height:24px">${ico('check')}</span>${o.gr?'<span class="badge">Global Records roster</span>':(self?'<span class="badge warn">Synthetic profile</span>':'')}</div><div class="mute">${typeLabel(o)} · ${esc(o.meta.split(' · ').slice(-1)[0])}</div><div class="mute small">${ico('pin')}${esc(cityOf(o))}</div></div>
    ${self ? '' : `<div class="row"><span class="pct" style="font-size:15px;padding:8px 16px">${sc.total}% match</span><button class="btn" data-do="act" data-k="save" data-v="${o.id}" aria-label="Save">${ico('save')}</button><button class="btn pri" data-do="act" data-k="connect" data-v="${o.id}" ${act==='connect'?'disabled':''}>${ico('send')}${act==='connect'?'Interest sent':'Connect'}</button></div>`}</div>
   <div class="pgrid"><div><div class="card fx"><h3>${o.type==='brand'?'Brand story':'About'}</h3>${(o.about||o.bio).split('\n\n').map(p=>`<p style="margin:8px 0 0">${esc(p)}</p>`).join('')}${linkChips(o)}<div class="small mute" style="margin:12px 0 4px">${o.gr?'Interests (derived from the official bio)':'Interests'}</div>${tags(o.interests, sc?sc.parts[0].shared:[])}${o.gr?`<div class="small mute" style="margin-top:10px">Bio, photo and links: official Global Records artist page.</div>`:''}</div>
    ${o.gr && o.vids && o.vids.length ? `<div class="card fx" style="margin-top:16px"><h3>Videos and releases</h3><div class="list" style="margin-top:6px">${o.vids.map(v=>`<div><span>${ico('film')} ${esc(v)}</span></div>`).join('')}</div></div>` : ''}
@@ -1412,7 +1416,7 @@ document.addEventListener('click', e => {
     case 'cel': { const key = S.celebrate; S.celebrate = null; if (d.v!=='close'){ S.view = 'ws:'+key; S.tab = d.v; } break; }
     case 'role': S.role = d.v || null; break;
     case 'login': S.acct = d.v; S.view = 'home'; S.dt = null; S.filt = {}; break;
-    case 'acct': S.acct = d.v; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; if (!validView()) S.view = 'home'; break;
+    case 'acct': S.acct = d.v; S.dt = null; S.filt = {}; S.analysis = false; S.sheet = false; S.showSaved = false; S.view = 'home'; S.back = null; break;
     case 'logout': S.acct = null; S.role = null; break;
     case 'nav': S.view = d.v; S.analysis = false; S.sheet = false; break;
     case 'prof': S.back = S.view; S.view = 'p:'+d.v; S.sheet = false; break;

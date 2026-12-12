@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="gate19">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="hsl(205 52% 30%)"/><stop offset="1" stop-color="hsl(255 58% 12%)"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="hsl(205 80% 62% / 0.55)"/><stop offset="1" stop-color="hsl(205 80% 62% / 0)"/></radialGradient>
+</defs>
+<rect width="800" height="860" fill="url(#bg)"/><rect width="800" height="860" fill="url(#glow)"/>
+
+<circle cx="400" cy="330" r="150" fill="hsl(205 90% 78%)"/><circle cx="400" cy="330" r="190" fill="hsl(205 90% 78% / 0.18)"/>
+<path d="M-20 560 L150 380 L260 500 L400 320 L560 520 L660 420 L820 570 V860 H-20Z" fill="hsl(255 45% 24%)"/>
+<path d="M-20 640 L120 520 L260 620 L420 470 L600 640 L720 560 L820 650 V860 H-20Z" fill="hsl(255 50% 15%)"/>
+<path d="M-20 740 Q200 680 400 730 T820 710 V860 H-20Z" fill="hsl(255 55% 8%)"/>
+<g transform="translate(400 590)"><rect x="-130" y="-60" width="260" height="130" rx="22" fill="hsl(255 40% 10%)" stroke="hsl(205 85% 75%)" stroke-width="6"/>
+<text x="0" y="48" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="70" fill="hsl(205 85% 80%)">19</text>
+<text x="0" y="-24" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="20" letter-spacing="8" fill="hsl(205 40% 90%)">GATE</text></g>
+<path d="M120 260 q20 -22 40 0 q20 -22 40 0" stroke="hsl(205 50% 92%)" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="400" y="810" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="52" letter-spacing="12" fill="hsl(205 60% 92%)">GATE 19</text>
+</svg>
