@@ -526,6 +526,34 @@ html[data-theme=dark]{color-scheme:dark}
 .startcard p{margin:0;max-width:520px;font-size:14px;line-height:1.5}
 .tiles[hidden]{display:none}
 
+/* friendly filter menu */
+.chip select{font-family:var(--fb);font-size:14px;font-weight:600;letter-spacing:.005em}
+.ddm{position:fixed;z-index:200;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 18px 50px rgba(60,40,120,.22);max-height:min(60vh,380px);overflow:auto;font-family:var(--fb);display:flex;flex-direction:column;gap:2px;animation:ddin .14s ease-out}
+.ddm button{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 16px;border-radius:12px;font-size:15px;font-weight:500;color:var(--ink);font-family:var(--fb);line-height:1.2}
+.ddm button:hover,.ddm button:focus-visible{background:var(--accsoft)}
+.ddm button.cur{background:var(--accsoft);color:var(--acc);font-weight:700}
+@keyframes ddin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html[data-theme=dark] .ddm{background:#1c1830;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+
+/* review round 2 */
+.search input{text-overflow:ellipsis}
+.irow b{white-space:nowrap;flex:none}.irow span{min-width:0}
+.irow.na{opacity:.6}.irow.na b{font-weight:500;font-style:italic}
+.mib{padding-bottom:10px}
+.mi .big{font-size:clamp(34px,3.2vw,46px)}
+@media(max-height:820px){.mi{padding:14px}.irow{padding:7px 0}.idea{padding:8px 12px;margin:4px 0}.mi .big{font-size:36px}}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;max-width:720px;margin:0 auto 18px;text-align:left}
+.steps3 div{background:var(--panel2);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:500;line-height:1.35}
+.steps3 b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accsoft);color:var(--acc);font-weight:800;margin-bottom:8px}
+.avatar.lg.hasph{font-size:50px}
+:root{--acc2:#E98A5B}
+.banner h1 b{color:var(--acc2)}
+html[data-theme=dark] .banner h1{color:#fff;text-shadow:0 2px 18px rgba(15,8,40,.55)}
+html[data-theme=dark] .banner h1 b{color:#FFB98F}
+html[data-theme=dark] .banner{background:linear-gradient(110deg,rgba(30,24,70,.95),rgba(70,48,120,.7))}
+html[data-theme=dark] .chip select{background-color:transparent}
+.mib{padding-bottom:30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+
 </style>
 </head>
 <body>
@@ -1053,7 +1081,7 @@ try{ setTheme(localStorage.getItem('matchd-theme') || 'light'); }catch(e){ setTh
 function tags(arr, hits){ const h = (hits||[]).map(norm); return arr.map(t => `<span class="tag ${h.includes(norm(t))?'hit':''}">${esc(t)}</span>`).join(''); }
 const BART = new Set(['offhours','sidechain','lateshift','rue47','frame06','stillform','gate19','lowkey','patchwork','commonpress']);
 const hasPh = o => !!o.gr || BART.has(o.id);
-const aph = o => o.gr ? `<img class="aph" alt="" src="img/${o.id}.jpg" onerror="this.remove()">` : (BART.has(o.id) ? `<img class="aph svgph" alt="" src="img/${o.id}.png" onerror="var n=+this.dataset.t||0;this.dataset.t=n+1;if(n===0){this.src='img/${o.id}.jpg'}else if(n===1){this.src='img/${o.id}.svg'}else{this.remove()}">` : '');
+const aph = o => o.gr ? `<img class="aph" alt="" src="img/${o.id}.jpg" onerror="this.remove()">` : (false ? `<img class="aph svgph" alt="" src="img/${o.id}.png" onerror="var n=+this.dataset.t||0;this.dataset.t=n+1;if(n===0){this.src='img/${o.id}.jpg'}else if(n===1){this.src='img/${o.id}.svg'}else{this.remove()}">` : '');
 const avatar = (o, cls) => `<div class="avatar ${cls||''}${hasPh(o)?' hasph':''}" style="${artVars(o)}">${mono(o)}${aph(o)}</div>`;
 const typeLabel = o => o.type==='artist' ? 'Artist' : 'Brand';
 const cityOf = o => (o.meta.split(' · ').find(x => /Romania/.test(x)) || o.meta.split(' · ')[0]);
@@ -1147,7 +1175,8 @@ function opts(list, cur, label, fk, first){
   return `<label class="chip ${cur?'on':''}">${fk==='l'?ico('pin'):''}<select data-sel="filt" data-f="${fk}" aria-label="${label}"><option value="">${first||label}</option>${u.map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(fk==='l'?REGION_LABEL[x]:x)}</option>`).join('')}</select></label>`;
 }
 function insightRows(sc){
-  return [0,3,2].map(i => sc.parts[i]).filter(p => p && p.v!=null).map(p => `<div class="irow"><span>${ico(p.key==='market'||p.key==='p_market'?'pin':p.key.indexOf('ident')>-1?'spark':'target')}${esc(p.label)}</span><b>${rate(p.v)} · ${Math.round(p.v*100)}%</b></div>`).join('');
+  const miss = sc.parts.filter(p => p.v==null).map(p => '<div class="irow na"><span>'+ico('pin')+esc(p.label)+'</span><b>No public data</b></div>').join('');
+  return [0,3,2].map(i => sc.parts[i]).filter(p => p && p.v!=null).map(p => `<div class="irow"><span>${ico(p.key==='market'||p.key==='p_market'?'pin':p.key.indexOf('ident')>-1?'spark':'target')}${esc(p.label)}</span><b>${rate(p.v)} · ${Math.round(p.v*100)}%</b></div>`).join('') + miss;
 }
 function vDiscover(){
   const f = S.filt = S.filt || {}, all = queueD(), q = dq(), c = q[0], a = myAct();
@@ -1171,12 +1200,12 @@ function vDiscover(){
     const tab = S.itab==='about' ? 'about' : 'ins';
     right = `<aside class="mi ${S.sheet?'open':''}"><button class="mclose" data-do="sheetx" aria-label="Close">${ico('x')}</button><div class="seg2"><button class="${tab==='ins'?'on':''}" data-do="itab" data-v="ins">✦ Match Insights</button><button class="${tab==='about'?'on':''}" data-do="itab" data-v="about">About</button></div><div class="mib">` + (tab==='ins' ? `
       <div class="small mute" style="margin-top:14px">${peer?'Collaboration fit':'Compatibility'}</div><div class="big">${sc.total}%</div><div class="bar" style="height:10px"><i style="width:${sc.total}%"></i></div>
-      <div class="small mute" style="margin:6px 0 10px">Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the weighting covered</div>
+      <div class="small mute" style="margin:6px 0 10px">Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the criteria have data${sc.missing.length ? '. Kept cautious: no public data on '+esc(sc.missing.join(', ').toLowerCase())+'.' : ''}</div>
       ${insightRows(sc)}
+      <div style="margin-top:12px;font-weight:800">Collaboration ideas</div>
+      ${collabs(c).slice(0,2).map(i=>`<div class="idea">${ico(collabIcon(i))}${esc(i)}</div>`).join('')}
       <button class="link" data-do="analysis">${S.analysis?'Hide':'View'} full analysis (A)</button>
-      ${S.analysis ? `<div style="margin-top:6px">${breakdown(sc,true)}<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' - excluded; the rest is re-weighted.' : 'none'}</div><div class="small mute" style="margin-top:6px">Compatibility is not consent and not a probability of success. Scores are calculated from synthetic inputs.</div></div>` : ''}
-      <div style="margin-top:12px;font-weight:800">Collaboration ideas</div><div class="small mute" style="margin-bottom:4px">${peer?'Ways to team up':'Suggested starting points'}</div>
-      ${collabs(c).slice(0,2).map(i=>`<div class="idea">${ico(collabIcon(i))}${esc(i)}</div>`).join('')}`
+      ${S.analysis ? `<div style="margin-top:6px">${breakdown(sc,true)}<div class="small" style="margin-top:6px"><b>Missing data:</b> ${sc.missing.length ? esc(sc.missing.join(', '))+' - excluded; the rest is re-weighted.' : 'none'}</div><div class="small mute" style="margin-top:6px">Compatibility is not consent and not a probability of success. Scores are calculated from synthetic inputs.</div></div>` : ''}`
     : `<p style="margin:14px 0 10px">${esc(c.bio)}</p><div class="small mute">Audience</div><div class="small">${c.age[0]}–${c.age[1]} · ${c.regions.map(r=>REGION_LABEL[r]).join(', ')}</div><div class="small mute" style="margin-top:8px">Interests</div>${tags(c.interests, sc.parts[0].shared)}<div class="small mute" style="margin-top:8px">Identity</div>${tags(c.identity, sc.parts[2].shared)}${c.catalogue?`<div class="small mute" style="margin-top:8px">Catalogue (fictional prices)</div>${c.catalogue.slice(0,4).map(p=>`<div class="small row" style="justify-content:space-between"><span>${esc(p[1])}</span><span>${money(p[2])}</span></div>`).join('')}`:''}<button class="link" data-do="prof" data-v="${c.id}">View full profile ${ico('arrow')}</button>`)
       + `</div><div class="row mif" style="flex-wrap:nowrap"><button class="btn pri" style="flex:1;padding:13px" data-do="act" data-k="connect" data-v="${c.id}">${ico('send')}Connect</button><button class="btn" style="padding:13px 16px" data-do="act" data-k="save" data-v="${c.id}" aria-label="Save">${ico('save')}</button></div></aside><div class="sbk ${S.sheet?'open':''}" data-do="sheetx"></div>`;
   }
@@ -1190,7 +1219,7 @@ function vDiscover(){
 /* ---------- matches, messages, projects, calendar, analytics ---------- */
 function vMatches(){
   const mt = myMatches();
-  return `<div class="pg"><div class="ph1"><div><h1>Matches</h1><p class="mute">A match exists only when both sides chose Connect.</p></div></div><div class="grid g2">${mt.length ? mt.map(x => { const o = otherOf(x.key), sc = pairScore(S.acct,o.id); return `<div class="card fx mcard"><div class="pair">${avatar(me())}${avatar(o)}</div><div style="flex:1;min-width:140px"><h3>${esc(o.name)}</h3><div class="mute small">${esc(o.meta)}</div><div class="small" style="margin-top:4px;color:var(--acc);font-weight:700">${partsOf(x.key).peer ? esc(wsOf(x.key).kind) : 'Artist × brand'}</div></div>${scoreRing(sc.total,64)}<button class="btn pri" data-do="ws" data-v="${x.key}">Open workspace</button></div>`; }).join('') : `<div class="card empty" style="grid-column:1/-1">No mutual matches yet. Connect with someone in Discover, then switch to their account and connect back.<div style="margin-top:12px"><button class="btn pri sm" data-do="nav" data-v="discover">Go to Discover</button></div></div>`}</div></div>`;
+  return `<div class="pg"><div class="ph1"><div><h1>Matches</h1><p class="mute">A match exists only when both sides chose Connect.</p></div></div><div class="grid g2">${mt.length ? mt.map(x => { const o = otherOf(x.key), sc = pairScore(S.acct,o.id); return `<div class="card fx mcard"><div class="pair">${avatar(me())}${avatar(o)}</div><div style="flex:1;min-width:140px"><h3>${esc(o.name)}</h3><div class="mute small">${esc(o.meta)}</div><div class="small" style="margin-top:4px;color:var(--acc);font-weight:700">${partsOf(x.key).peer ? esc(wsOf(x.key).kind) : 'Artist × brand'}</div></div>${scoreRing(sc.total,64)}<button class="btn pri" data-do="ws" data-v="${x.key}">Open workspace</button></div>`; }).join('') : `<div class="card empty" style="grid-column:1/-1"><h3>No mutual matches yet</h3><p style="margin:6px auto 16px;max-width:620px">A match appears when both sides choose Connect. Here is how it goes:</p><div class="steps3"><div><b>1</b>Connect with someone in Discover</div><div><b>2</b>They connect back, from their account</div><div><b>3</b>A shared workspace opens here</div></div><div style="margin-top:12px"><button class="btn pri sm" data-do="nav" data-v="discover">Go to Discover</button></div></div>`}</div></div>`;
 }
 function vInbox(){
   const cv = convos(), n = S.notes.filter(x => x.to === S.acct).sort((a,b)=>b.at-a.at);
@@ -1345,7 +1374,7 @@ function shell(content, fit){
   const bottom = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['more','More']].map(n=>`<button class="${cur===n[0]||(n[0]==='more'&&['projects','calendar','analytics','profile','settings'].includes(cur))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0])}${n[1]}${badge(n[0])}</button>`).join('');
   const menu = S.menu ? `<div class="menu" role="menu"><div class="mh">Switch demo account</div>${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>g[1].map(o=>`<button class="${o.id===S.acct?'on':''}" data-do="acct" data-v="${o.id}"><span class="av" style="${artVars(o)};width:30px;height:30px;font-size:11px">${mono(o)}</span>${esc(o.name)}<span class="small mute" style="margin-left:auto">${g[0].slice(0,-1)}</span></button>`).join('')).join('')}<hr><button data-do="nav" data-v="profile">${ico('profile')}My profile</button><button data-do="nav" data-v="settings">${ico('gear')}Account settings</button><button data-do="theme">${ico(isDark()?'sun':'moon')}${isDark()?'Light':'Dark'} mode</button><button data-do="reset">${ico('reset')}Reset demo</button><button data-do="logout">${ico('logout')}Sign out</button></div>` : '';
   return `<div class="shell"><aside class="rail"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div>${rail}<button class="promo" data-do="nav" data-v="discover"><span>From match<br>to campaign.</span><i>${ico('arrow')}</i></button></aside>
-  <header class="topbar"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div><div class="search">${ico('search')}<input id="q" type="search" placeholder="Search artists, brands, campaigns…" aria-label="Search" value="${esc(S.filt.q||'')}"></div><span class="sp"></span><span class="badge warn" style="white-space:nowrap">Demo</span>
+  <header class="topbar"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div><div class="search">${ico('search')}<input id="q" type="search" placeholder="Search artists or brands" aria-label="Search" value="${esc(S.filt.q||'')}"></div><span class="sp"></span><span class="badge warn" style="white-space:nowrap">Demo</span>
    ${themeBtn('bell tbtn')}<button class="bell gearb" data-do="nav" data-v="settings" aria-label="Account settings" title="Account settings">${ico('gear')}</button>
    <button class="bell" data-do="nav" data-v="inbox" aria-label="Notifications">${ico('bell')}${unread?'<i class="dotb"></i>':''}</button>
    <button class="acct" data-do="menu" aria-label="Account menu" aria-haspopup="true"><span class="av" style="${artVars(me())}">${mono(me())}</span><span class="nm">${esc(me().name)}</span>${ico('chev')}</button>${menu}</header>
@@ -1487,6 +1516,35 @@ function wireCard(){
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 render();
+
+/* friendly dropdown menu for filter chips (replaces the plain system list) */
+(function(){
+  let menu = null;
+  const close = () => { if (menu){ menu.remove(); menu = null; } };
+  document.addEventListener('mousedown', e => {
+    const sel = e.target.closest && e.target.closest('.chip select');
+    if (menu && !(e.target.closest && e.target.closest('.ddm'))) close();
+    if (!sel) return;
+    e.preventDefault();
+    const had = sel._open; close(); if (had){ sel._open = false; return; }
+    sel._open = true; setTimeout(() => { sel._open = false; }, 0);
+    const r = sel.closest('.chip').getBoundingClientRect();
+    menu = document.createElement('div'); menu.className = 'ddm'; menu.setAttribute('role','listbox');
+    [...sel.options].forEach(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.setAttribute('role','option');
+      if (o.value === sel.value) b.className = 'cur';
+      b.addEventListener('click', () => { sel.value = o.value; close(); sel.dispatchEvent(new Event('change', {bubbles:true})); });
+      menu.appendChild(b);
+    });
+    document.body.appendChild(menu);
+    const mw = Math.max(r.width, 200); menu.style.minWidth = mw + 'px';
+    menu.style.left = Math.min(r.left, innerWidth - mw - 12) + 'px';
+    const h = menu.offsetHeight; menu.style.top = (r.bottom + 8 + h > innerHeight && r.top - h - 8 > 0 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', close, true);
+})();
 
 </script>
 </body>
