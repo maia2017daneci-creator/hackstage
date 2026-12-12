@@ -1200,7 +1200,7 @@ function vDiscover(){
     const tab = S.itab==='about' ? 'about' : 'ins';
     right = `<aside class="mi ${S.sheet?'open':''}"><button class="mclose" data-do="sheetx" aria-label="Close">${ico('x')}</button><div class="seg2"><button class="${tab==='ins'?'on':''}" data-do="itab" data-v="ins">✦ Match Insights</button><button class="${tab==='about'?'on':''}" data-do="itab" data-v="about">About</button></div><div class="mib">` + (tab==='ins' ? `
       <div class="small mute" style="margin-top:14px">${peer?'Collaboration fit':'Compatibility'}</div><div class="big">${sc.total}%</div><div class="bar" style="height:10px"><i style="width:${sc.total}%"></i></div>
-      <div class="small mute" style="margin:6px 0 10px">Confidence: <b style="color:var(--ink)">${sc.confidence}</b> · ${sc.coverage}% of the criteria have data${sc.missing.length ? '. Kept cautious: no public data on '+esc(sc.missing.join(', ').toLowerCase())+'.' : ''}</div>
+      <div class="small mute" style="margin:6px 0 10px">Match level: <b style="color:var(--ink)">${lvl(sc.total)}</b> · based on ${sc.coverage}% of the criteria with public data${sc.missing.length ? '. Kept cautious: no public data on '+esc(sc.missing.join(', ').toLowerCase())+'.' : ''}</div>
       ${insightRows(sc)}
       <div style="margin-top:12px;font-weight:800">Collaboration ideas</div>
       ${collabs(c).slice(0,2).map(i=>`<div class="idea">${ico(collabIcon(i))}${esc(i)}</div>`).join('')}
@@ -1319,7 +1319,7 @@ function vWs(key){
     const sc = pairScore(a.id, b.id);
     h += `<div class="grid g2" style="align-items:start"><div class="card fx"><h3>${peer?'Collaboration brief':'Campaign brief'}</h3>
       ${[['objective','Objective'],['budget','Budget'],['deliverables','Deliverables'],['dates','Dates']].map(f=>`<label class="small mute">${f[1]}</label><textarea data-bind="brief.${f[0]}" data-key="${key}" rows="2">${esc(w.brief[f[0]])}</textarea>`).join('')}</div>
-      <div class="card fx"><h3>Why this match</h3><div class="row" style="margin:8px 0">${scoreRing(sc.total,84)}<div class="small mute">Confidence ${sc.confidence}<br>${sc.coverage}% of weighting covered</div></div>${breakdown(sc,true)}</div></div>`;
+      <div class="card fx"><h3>Why this match</h3><div class="row" style="margin:8px 0">${scoreRing(sc.total,84)}<div class="small mute">Match level ${lvl(sc.total)}<br>Based on ${sc.coverage}% of the criteria with public data</div></div>${breakdown(sc,true)}</div></div>`;
   }
   if (S.tab==='pkg' && !peer){
     const items = w.pkg.items, total = brand.catalogue.reduce((s,p)=>s+(items[p[0]]||0)*p[2],0), bud = Math.round(w.pkg.budget*100), over = total > bud;
@@ -1545,6 +1545,8 @@ render();
   window.addEventListener('resize', close);
   document.addEventListener('scroll', close, true);
 })();
+
+function lvl(t){return t>=75?'High':t>=50?'Medium':'Low'}
 
 </script>
 </body>
