@@ -1,16 +1,17 @@
 # MATCHD - demo Hackstage 2026
 
 Platformă care potrivește artiști cu branduri (Discover -> Connect -> Match -> spațiu comun de lucru).
-Toate numele de artiști și branduri sunt FICTIVE (date sintetice).
+Artiștii sunt din rosterul Global Records (nume, bio, poze și linkuri de pe paginile lor oficiale). Brandurile, prețurile și spațiile de lucru sunt fictive.
 
-## Ce e în depozit
+## Cum e organizat depozitul
 
-- `docs/index.html` - site-ul demo (un singur fișier, merge și offline). Se publică prin GitHub Pages din folderul `docs`.
-- `docs/img/` - pozele pentru carduri și profiluri. Nume de fișier așteptate (PNG sau JPG):
-  `saintvero`, `kilobanks`, `milarouge`, `drewstatic`, `nicosantosjr`, `offhours`, `sidechain`, `lateshift`.
+- `docs/` - site-ul demo, gata de publicat (GitHub Pages citește din acest folder, de aceea numele nu se schimbă).
+  - `docs/index.html` - tot site-ul într-un singur fișier; merge și offline, direct din Chrome.
+  - `docs/img/` - pozele artiștilor (`<nume-artist>.jpg`).
+  - `docs/img/themes/` - pozele pentru temele creative (fashion, beauty, festivals etc.).
 - `1-brief-initial/` - ideea de la început (brief).
-- `2-date-fictive/` - lista artiștilor și brandurilor inventate.
-- `3-blueprint-si-ui/` - blueprint V1, blueprint V2 (cel de lucru) și referințele vizuale pentru UI.
+- `2-artisti-si-branduri/` - lista artiștilor și brandurilor folosite în demo.
+- `3-blueprint-si-ui/` - blueprint V2 (cel de lucru), blueprint V1 (vechi) și referințele vizuale pentru UI.
 
 ## Demo
 

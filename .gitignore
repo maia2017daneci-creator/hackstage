@@ -1,0 +1,6 @@
+# fisiere temporare Word/Office
+~$*
+.~lock.*
+
+# fisier de lucru pentru capturi
+docs/__*.html
