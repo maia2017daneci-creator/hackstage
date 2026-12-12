@@ -575,6 +575,19 @@ html[data-theme=dark] .chip select{background-color:transparent}
 .lockico .ico{margin:0}
 @media (max-width:900px){.tiles[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 
+/* small discover cards: keep the photo visible */
+#card{container-type:inline-size;container-name:dc}
+@container dc (max-width:380px){
+ .dinfo{left:8px;right:8px;bottom:8px;padding:9px 10px 8px 12px;gap:8px;border-radius:18px}
+ .dname{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dinfo .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dinfo .tags2{flex-wrap:nowrap;overflow:hidden;margin-top:4px!important}
+ .dinfo .tags2 .tag:nth-child(n+3){display:none}
+ .dinfo .tag{font-size:11px;padding:3px 8px}
+ .dscore{width:56px;height:56px;border-radius:16px}
+ .dscore b{font-size:17px}.dscore span{font-size:10px}
+}
+
 
 /* ===== demo tour ===== */
 #dm-shield{position:fixed;inset:0;z-index:2147483000;background:transparent;cursor:none}
