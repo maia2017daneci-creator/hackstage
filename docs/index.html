@@ -798,7 +798,9 @@ const otherOf = key => byId(key.split('|').find(i => i !== S.acct));
 const okInit = key => (partsOf(key).peer ? {x:false,y:false} : {brand:false,artist:false});
 const allOk = ok => Object.values(ok).every(Boolean);
 const roleIn = key => (partsOf(key).peer ? (key.split('|')[0]===S.acct ? 'x' : 'y') : me().type);
-function queue(){ const a = myAct(); return others().filter(o => !a[o.id]).sort((p,q) => pairScore(S.acct,q.id).total - pairScore(S.acct,p.id).total); }
+/* Swipe order: seeded shuffle (mulberry32 hash of seed+id), stable while cards are removed, so the deck is not sorted by score. */
+function shuf(list, salt){ if(!S.seed){ S.seed = (Math.random()*4294967296)>>>0; try{save();}catch(e){} } const h = str => { let t = (S.seed ^ [...str].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)) >>> 0; t += 0x6D2B79F5; t = Math.imul(t ^ t>>>15, t|1); t ^= t + Math.imul(t ^ t>>>7, t|61); return ((t ^ t>>>14)>>>0); }; return list.map(o => [h((S.acct||'')+salt+o.id), o]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]); }
+function queue(){ const a = myAct(); return shuf(others().filter(o => !a[o.id]), 'q'); }
 function incoming(){ return allProfiles().filter(o => (S.actions[o.id]||{})[S.acct]==='connect' && myAct()[o.id] !== 'connect' && myAct()[o.id] !== 'pass'); }
 function note(to, text, link){ S.notes.push({to, text, at:Date.now(), link:link||null}); }
 
@@ -1019,7 +1021,7 @@ function vHome(){
 const dType = () => S.dt || (me().type === 'brand' ? 'artist' : 'brand');
 const isPeer = () => dType() === me().type;
 const dPool = () => (isPeer() ? peersOf() : others());
-function queueD(){ const a = myAct(); return dPool().filter(o => !a[o.id]).sort((x,y) => pairScore(S.acct,y.id).total - pairScore(S.acct,x.id).total); }
+function queueD(){ const a = myAct(); return shuf(dPool().filter(o => !a[o.id]), 'd'); }
 function dq(){
   const f = S.filt = S.filt || {}, qq = (f.q||'').toLowerCase().trim();
   return queueD().filter(o => (!f.g || o.interests.includes(f.g)) && (!f.l || o.regions.includes(f.l) || (o.meta||'').indexOf(REGION_LABEL[f.l]) > -1) && (!f.a || o.identity.includes(f.a)) && (!f.c || collabs(o).includes(f.c)) && (!qq || [o.name,o.meta,o.bio,...o.interests,...o.identity].join(' ').toLowerCase().includes(qq)));
