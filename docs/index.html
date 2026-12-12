@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MATCHD prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBF7F9;--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.86);--panel:#FFFFFF;--panel2:#F1ECF9;--ink:#2A2540;--mute:rgba(42,37,64,.62);--line:rgba(42,37,64,.10);--acc:#7C68D6;--acc2:#B9A9F2;--accsoft:rgba(124,104,214,.13);--onacc:#FFFFFF;--warn:#A9651A;--bad:#C93C32;--ok:#3C8F6B;--shadow:0 10px 30px rgba(80,60,140,.10);--shadow2:0 26px 56px rgba(80,60,140,.26);--grad:linear-gradient(135deg,#B3A2F6,#7C68D6);--rail:rgba(255,255,255,.55);--blob1:#E6D9F8;--blob2:#F8DCEA;--fh:'Space Grotesk','Inter',system-ui,'Segoe UI',Arial,sans-serif;--fb:'Inter',system-ui,'Segoe UI',Arial,sans-serif;--fs:'Space Grotesk','Inter',system-ui,sans-serif}
+:root{--bg:#FBF7F9;--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.86);--panel:#FFFFFF;--panel2:#F1ECF9;--ink:#2A2540;--mute:rgba(42,37,64,.62);--line:rgba(42,37,64,.10);--acc:#7C68D6;--acc2:#B9A9F2;--accsoft:rgba(124,104,214,.13);--onacc:#FFFFFF;--warn:#A9651A;--bad:#C93C32;--ok:#3C8F6B;--shadow:0 10px 30px rgba(80,60,140,.10);--shadow2:0 26px 56px rgba(80,60,140,.26);--grad:linear-gradient(135deg,#B3A2F6,#7C68D6);--rail:rgba(255,255,255,.55);--blob1:#E6D9F8;--blob2:#F8DCEA;--fh:'Raleway','Montserrat',system-ui,'Segoe UI',Arial,sans-serif;--fb:'Montserrat',system-ui,'Segoe UI',Arial,sans-serif;--fs:'Raleway','Montserrat',system-ui,sans-serif;--fc:'Bebas Neue','Raleway',Impact,sans-serif}
 html[data-theme=dark]{--bg:#1B1729;--glass:rgba(42,37,64,.62);--glass2:rgba(42,37,64,.9);--panel:#2A2540;--panel2:#352F4F;--ink:#F3F0FA;--mute:rgba(243,240,250,.66);--line:rgba(243,240,250,.13);--acc:#A997F2;--acc2:#6A58C0;--accsoft:rgba(169,151,242,.20);--onacc:#1B1730;--warn:#F0B35A;--bad:#FF7B6E;--ok:#6FD0A6;--shadow:0 10px 30px rgba(0,0,0,.35);--shadow2:0 26px 56px rgba(0,0,0,.5);--grad:linear-gradient(135deg,#B9A9F8,#7C68D6);--rail:rgba(25,21,38,.6);--blob1:#3A2F63;--blob2:#4A2C55}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -428,6 +428,17 @@ html[data-theme=dark] .rc{border-color:var(--line)}
  .chip{flex:none}.chip select{max-width:120px}
 }
 
+/* team fonts (Global Records): Raleway 900 uppercase titles, Montserrat text, Bebas Neue on cards */
+h1,h2,h3,.disp{font-weight:900;text-transform:uppercase;letter-spacing:-.005em}
+h1{letter-spacing:-.01em}
+.dname,.rb2 b,.pinfo h1,.mtitle{font-family:var(--fc);font-weight:400;letter-spacing:.01em;text-transform:uppercase}
+.dname{font-size:clamp(26px,2.9vw,36px);line-height:1}
+.rb2 b{font-size:22px}
+.dscore b,.pct,.ringnum{font-family:var(--fc);font-weight:400;letter-spacing:.02em}
+.dscore b{font-size:30px}
+.pct{font-size:17px}
+@media (max-width:640px){.dname{font-size:26px}.dscore b{font-size:25px}}
+
 </style>
 </head>
 <body>
@@ -449,26 +460,154 @@ const SPEND_LABEL = {1:'Low',1.5:'Low–medium',2:'Medium',2.5:'Medium–high'};
 const ALIAS = {'luxury fashion':'fashion','digital art':'art'};
 
 const ARTISTS = [
- {id:'saintvero',type:'artist',name:'SAINT VERO',meta:'24 · București, Romania · Melodic trap / alternative hip-hop',
-  bio:'Introspective lyrics, sparse R&B production and understated styling. Prefers studio-led content to party endorsements.',
-  age:[18,28],regions:['US','UK','WEU'],interests:['streetwear','luxury fashion','nightlife','music production'],spend:2.5,
-  identity:['studio-led','understated','premium','editorial','nightlife'],platforms:null},
- {id:'kilobanks',type:'artist',name:'KILO BANKS',meta:'26 · Cluj-Napoca, Romania · Drill / trap',
-  bio:'Direct writing about ambition and financial independence. Underground visual identity; natural fit for sneaker and football culture.',
-  age:[18,27],regions:['UK','WEU','CEU','EEU'],interests:['sneakers','football','gaming','fitness'],spend:2,
-  identity:['underground','streetwear','sports','independent','gritty'],platforms:null},
- {id:'milarouge',type:'artist',name:'MILA ROUGE',meta:'23 · Timișoara, Romania · Experimental rap',
-  bio:'Romanian/English lyrics over electronic production. Works with independent designers; editorial rather than conventional influencer content.',
-  age:[18,29],regions:['WEU','UK','SEU'],interests:['fashion','beauty','photography','festivals','digital art'],spend:2.5,
-  identity:['editorial','independent','premium','experimental','streetwear'],platforms:null},
- {id:'drewstatic',type:'artist',name:'DREW STATIC',meta:'21 · Brașov, Romania · Rage rap',
-  bio:'Distorted bass, energetic live shows and gaming-inspired visuals. Active online community; suited to hands-on tech demos.',
-  age:[18,24],regions:['US','CEU','EEU'],interests:['gaming','technology','sneakers','festivals','streaming'],spend:2,
-  identity:['gaming','tech','live-energy','community','festival-ready'],platforms:null},
- {id:'nicosantosjr',type:'artist',name:'NICO SANTOS JR.',meta:'25 · Iași, Romania · Latin trap',
-  bio:'Romanian/Spanish rap with reggaeton influences. Social, travel-oriented content and festival performances.',
-  age:[18,30],regions:['US','LATAM','SEU'],interests:['nightlife','travel','fashion','dancing','festivals'],spend:2,
-  identity:['social','travel','live-energy','festival-ready','nightlife'],platforms:null}
+ {id:'adi',type:'artist',name:'ADI',meta:'Romania · Pop / singer-songwriter',
+  bio:'Adi Istrate is a 22-year-old Romanian singer-songwriter and multi-instrumentalist.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','photography','travel','fashion'],spend:2,
+  identity:['studio-led','understated','independent','editorial'],platforms:null,gr:true},
+ {id:'alina-eremia',type:'artist',name:'Alina Eremia',meta:'Romania · Pop',
+  bio:'Talent defines Alina Eremia the most; she is a well-established mainstream artist with an impressive voice.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'ami',type:'artist',name:'Ami',meta:'Romania · Pop',
+  bio:'AMI is an adorable artist with an amazing voice who also plays the violin and impresses during her live performances.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'andrei-banuta',type:'artist',name:'Andrei Banuta',meta:'Romania · Pop',
+  bio:'With each song, Andrei Banuta has fortified his status as one of the most in demand artists.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'andrei-ursu',type:'artist',name:'Andrei Ursu',meta:'Romania · Pop',
+  bio:'Introducing Andrei Ursu, the electrifying voice that captivated and redefined the Eurovision stage.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'antonia',type:'artist',name:'Antonia',meta:'Romania · Pop',
+  bio:'Antonia is a fresh, cool artist with a great voice, amazing style and impressive live acts.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'bastien',type:'artist',name:'Bastien',meta:'Romania · Pop / singer-songwriter',
+  bio:'Bastien is not a typical pop star at all, the singer writes his own songs.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','photography','travel','fashion'],spend:2,
+  identity:['studio-led','understated','independent','editorial'],platforms:null,gr:true},
+ {id:'bianca-dragomir',type:'artist',name:'Bianca Dragomir',meta:'Romania · Pop / singer-songwriter',
+  bio:'Bianca Dragomir started writing music for other artists, considering that each piece needs to find its own "home".',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','photography','travel','fashion'],spend:2,
+  identity:['studio-led','understated','independent','editorial'],platforms:null,gr:true},
+ {id:'carlas-dreams',type:'artist',name:'Carla’s Dreams',meta:'Romania · Pop',
+  bio:'Carla’s Dreams is one of the most nonconformist projects in the music industry, with versatile songs, strong messages and diverse themes.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'cezar-guna',type:'artist',name:'Cezar Guna',meta:'Romania · Pop / singer-songwriter',
+  bio:'Raised in Alexandria, România the musician started out his career by playing music on the streets of Bucharest.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','photography','travel','fashion'],spend:2,
+  identity:['studio-led','understated','independent','editorial'],platforms:null,gr:true},
+ {id:'dayana',type:'artist',name:'Dayana',meta:'Romania · Pop',
+  bio:'Dayana is a singer and songwriter from Republic of Moldova, now based in Bucharest collaborating with Global Records and working hard to reinvent herself, creating her own sound.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'dj-project',type:'artist',name:'DJ Project',meta:'Romania · Dance / electronic',
+  bio:'DJ Project is a Romanian dance duo, made up of Gino Manzotti (Handke Giuseppe) and DJ Maxx (Ovidiu Florea) as producers and DJs.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','nightlife','travel','fashion'],spend:2.5,
+  identity:['live-energy','festival-ready','nightlife','social'],platforms:null,gr:true},
+ {id:'domino',type:'artist',name:'DOMINO',meta:'Romania · Dance / electronic',
+  bio:'Music producer, composer and pianist, the artist behind DOMINO is a true chameleon when it comes to expressing his effervescent personality through music.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','nightlife','travel','fashion'],spend:2,
+  identity:['live-energy','festival-ready','nightlife','social'],platforms:null,gr:true},
+ {id:'emaa',type:'artist',name:'EMAA',meta:'Romania · Pop',
+  bio:'EMAA is an artist who always likes to bring you into her unique universe and have you floating with her powerful vocals.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'erika-isac',type:'artist',name:'Erika Isac',meta:'Romania · Pop',
+  bio:'Erika Isac is a 23-year-old Romanian singer, songwriter and dancer.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'eva-timush',type:'artist',name:'Eva Timush',meta:'Romania · Dance / electronic',
+  bio:'Eva Timush is a fresh presence into dance music industry ready to conquer the world with her powerful talent.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','nightlife','travel','fashion'],spend:2,
+  identity:['live-energy','festival-ready','nightlife','social'],platforms:null,gr:true},
+ {id:'florianrus',type:'artist',name:'florianrus',meta:'Romania · Pop',
+  bio:'Being one of the most valuable songwriters in Romania is already a big accomplishment.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'gran-error',type:'artist',name:'Gran Error',meta:'Romania · Dance / electronic',
+  bio:'Gran Error makes music without rules or boundaries, which people consider an error, hence the name.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','nightlife','travel','fashion'],spend:2,
+  identity:['live-energy','festival-ready','nightlife','social'],platforms:null,gr:true},
+ {id:'holy-molly',type:'artist',name:'Holy Molly',meta:'Romania · Pop',
+  bio:'Holy Molly is the singer and songwriter who never ceases to amaze with her seismic vocals, intriguing lyrics and hypnotizing beats, managing to be the definition of femininity and sexuality.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'inna',type:'artist',name:'INNA',meta:'Romania · Dance pop',
+  bio:'With an impressive string of hits, numerous awards under her trendy belt and the clubs of Europe, Asia, Latin America and the Middle East already at her feet, INNA is a fierce musical phenomenon.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','fashion','nightlife','beauty','travel'],spend:2.5,
+  identity:['mainstream','festival-ready','social','premium'],platforms:null,gr:true},
+ {id:'iraida',type:'artist',name:'IRAIDA',meta:'Romania · Pop',
+  bio:'Rising star IRAIDA is a singer, songwriter and composer from Romania, working her way up to the #1 hit charts.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'irina-rimes',type:'artist',name:'Irina Rimes',meta:'Romania · Pop',
+  bio:'With a unique appearance, full of sensitivity and special charm, Irina began her music career in Romania with a single that was a leader in the Romanian music charts for months, called „Visele”.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'killa-fonic',type:'artist',name:'Killa Fonic',meta:'Romania · Hip-hop / trap',
+  bio:'Killa Fonic has a truly unique style, with brutally honest lyrics and deeply expressive music videos with noir influences.',
+  age:[16,28],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['streetwear','sneakers','hip-hop','nightlife'],spend:2,
+  identity:['underground','streetwear','gritty','independent'],platforms:null,gr:true},
+ {id:'majii',type:'artist',name:'Majii',meta:'Romania · Alternative / art-pop',
+  bio:'Majii is a project founded in 2018 that encourages entertainment and art in all of their diverse forms and colors.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['digital art','photography','fashion','music production'],spend:2,
+  identity:['independent','experimental','editorial','understated'],platforms:null,gr:true},
+ {id:'minelli',type:'artist',name:'Minelli',meta:'Romania · Dance pop',
+  bio:'Minelli is a singer and songwriter from Romania, who was part of a successful girl group called “Wassabi”.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','fashion','nightlife','beauty','travel'],spend:2.5,
+  identity:['mainstream','festival-ready','social','premium'],platforms:null,gr:true},
+ {id:'nicole-cherry',type:'artist',name:'Nicole Cherry',meta:'Romania · Pop',
+  bio:'Nicole Cherry is a famous Romanian artist, born 23 years ago in Bucharest.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'noua-unspe',type:'artist',name:'NOUA UNSPE',meta:'Romania · Hip-hop / producer',
+  bio:'NOUA UNSPE is a young and fresh artist, also a producator that hit you up with an original style.',
+  age:[16,28],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','hip-hop','gaming','technology','streetwear'],spend:2,
+  identity:['studio-led','underground','independent','tech'],platforms:null,gr:true},
+ {id:'randi',type:'artist',name:'Randi',meta:'Romania · Pop',
+  bio:'As the true passions glimpse from the beginning, Randi knew since childhood that music is his true passion.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'rares',type:'artist',name:'rares',meta:'Romania · Alternative / art-pop',
+  bio:'His ironic approach to life translates into a borderless hunger to create the unheard, the unseen, unbelievable.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['digital art','photography','fashion','music production'],spend:2,
+  identity:['independent','experimental','editorial','understated'],platforms:null,gr:true},
+ {id:'razi',type:'artist',name:'Razi',meta:'Romania · Pop-rock',
+  bio:'Drumul său nu a început cu muzica, s-a apucat tarziu, a muncit, a auzit zeci si sute de „nu esti facut pentru asta”, dar acum, mai mult ca sigur, stie ca in muzica se va implini.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','music production','fitness','gaming'],spend:2,
+  identity:['live-energy','community','independent','festival-ready'],platforms:null,gr:true},
+ {id:'sickotoy',type:'artist',name:'Sickotoy',meta:'Romania · Dance / electronic',
+  bio:'Growing up in Europe, SICKOTOY was always consumed by a musical wanderlust that drove him to spend a lot of time travelling and getting a deep understanding of diverse cultures and musical styles.',
+  age:[16,32],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['festivals','nightlife','travel','fashion'],spend:2,
+  identity:['live-energy','festival-ready','nightlife','social'],platforms:null,gr:true},
+ {id:'spania-99',type:'artist',name:'Spania ’99',meta:'Romania · Latin pop / urban',
+  bio:'Spania’99 (Andrei Mateos) se inspiră din poveștile lui și ale altora de viață, în timp ce ritmul pieselor sale are influențe hispanice, stilul reprezentativ țării din care provine, Spania, dar și urban rap, cu un sound hip-hop puternic.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['travel','dancing','nightlife','festivals','fashion'],spend:2,
+  identity:['social','travel','live-energy','festival-ready'],platforms:null,gr:true},
+ {id:'stefania',type:'artist',name:'Stefania',meta:'Romania · Latin pop / urban',
+  bio:'Stefania is part of the tier 1 influencers in Romania. She started her career as a dancer and she catch the public eye really fast.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['travel','dancing','nightlife','festivals','fashion'],spend:2,
+  identity:['social','travel','live-energy','festival-ready'],platforms:null,gr:true},
+ {id:'the-motans',type:'artist',name:'The Motans',meta:'Romania · Pop',
+  bio:'The Motans is an incredibly well-known artist in the Romanian musical landscape.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2.5,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'vescan',type:'artist',name:'Vescan',meta:'Romania · Hip-hop / trap',
+  bio:'Vescan is a Romanian rapper born in Cluj who started writing music in 2006.',
+  age:[16,28],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['streetwear','sneakers','hip-hop','nightlife'],spend:2,
+  identity:['underground','streetwear','gritty','independent'],platforms:null,gr:true},
+ {id:'yuka',type:'artist',name:'Yuka',meta:'Romania · Pop',
+  bio:'YUKA is a fresh artist, a brilliant songwriter and a rising actress who’s middle name should be "Joy".',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['fashion','beauty','festivals','content creation'],spend:2,
+  identity:['mainstream','editorial','social','premium'],platforms:null,gr:true},
+ {id:'zodier',type:'artist',name:'Zodier',meta:'Romania · Pop / singer-songwriter',
+  bio:'Zodier discovered his passion for music at the age of 10 when his mother bought him a guitar.',
+  age:[16,30],regions:['US','UK','WEU','SEU','EEU','CEU','LATAM'],interests:['music production','photography','travel','fashion'],spend:2,
+  identity:['studio-led','understated','independent','editorial'],platforms:null,gr:true}
 ];
 const BRANDS = [
  {id:'offhours',type:'brand',name:'OFFHOURS',meta:'București · Independent premium streetwear',
@@ -491,9 +630,9 @@ const ALL = [...BRANDS, ...ARTISTS];
 const byId = id => ALL.find(x => x.id === id);
 const pairKey = (a,b) => [a,b].sort().join('|');
 const SAMPLE_PKG = {
-  [pairKey('offhours','milarouge')]:{jacket:1,hoodie:1,silver:1,bag:1},
-  [pairKey('sidechain','drewstatic')]:{hp:1,speaker:1,mic:1,plugs:1},
-  [pairKey('lateshift','nicosantosjr')]:{energy:6,electro:6,decaf:6,powder:1,bottle:1,cooler:1,tee:1}
+  [pairKey('offhours','killa-fonic')]:{jacket:1,hoodie:1,silver:1,bag:1},
+  [pairKey('sidechain','noua-unspe')]:{hp:1,speaker:1,mic:1,plugs:1},
+  [pairKey('lateshift','dj-project')]:{energy:6,electro:6,decaf:6,powder:1,bottle:1,cooler:1,tee:1}
 };
 
 const norm = s => { s = String(s).toLowerCase().trim(); return ALIAS[s] || s; };
@@ -561,7 +700,7 @@ const money = c => '€' + (c % 100 === 0 ? (c/100) : (c/100).toFixed(2));
 
 <script id="app">
 /* ===== APP ===== */
-const LS = 'matchd-demo-v1';
+const LS = 'matchd-demo-v2';
 function fresh(){ return {celebrate:null, acct:null, role:null, view:'home', actions:{}, hist:{}, matches:{}, notes:[], ws:{}, flags:{}, tab:'brief', analysis:false, filt:{}, dt:null, itab:'ins', showSaved:false}; }
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(LS)) || {}); } catch(e){ S = fresh(); }
@@ -673,8 +812,10 @@ function undo(){
 }
 
 /* ---------- small pieces ---------- */
-const ART = {saintvero:['#8E7CE0','#E7A7D0'],kilobanks:['#5E6FD8','#9DB7F0'],milarouge:['#9B7BE0','#F0A9C8'],drewstatic:['#6E8BE8','#B79BF0'],nicosantosjr:['#C48BE0','#F3B3A6'],offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
-const artVars = o => `--a1:${ART[o.id][0]};--a2:${ART[o.id][1]}`;
+const ART = {offhours:['#8D86B8','#D8CFEA'],sidechain:['#6F7FD0','#A8C4EE'],lateshift:['#B58AE6','#F0B8D6']};
+const ART_POOL = [['#8E7CE0','#E7A7D0'],['#5E6FD8','#9DB7F0'],['#9B7BE0','#F0A9C8'],['#6E8BE8','#B79BF0'],['#C48BE0','#F3B3A6'],['#7B8CE6','#CFA9EE'],['#A58AE8','#F2B8D0'],['#6F7FD0','#A8C4EE']];
+const artCol = id => ART[id] || (ART[id] = ART_POOL[[...id].reduce((n,c)=>n+c.charCodeAt(0),0) % ART_POOL.length]);
+const artVars = o => `--a1:${artCol(o.id)[0]};--a2:${artCol(o.id)[1]}`;
 const mono = o => o.name.replace(/[^A-Z ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2);
 const ICONS = {
  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
@@ -732,16 +873,16 @@ function breakdown(sc, full){
 }
 function scoreRing(v, size){
   const r = size/2-6, c = 2*Math.PI*r;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Compatibility score ${v} out of 100"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" style="fill:var(--acc)" font-family="Space Grotesk,sans-serif" font-weight="800" font-size="${size/3}">${v}</text></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Compatibility score ${v} out of 100"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="6"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" style="stroke:var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" style="fill:var(--acc)" font-family="Bebas Neue,Raleway,sans-serif" font-weight="800" font-size="${size/3}">${v}</text></svg>`;
 }
 const ago = t => { if (!t) return ''; const m = Math.round((Date.now()-t)/60000); return m < 1 ? 'now' : m < 60 ? m+'m' : m < 1440 ? Math.round(m/60)+'h' : Math.round(m/1440)+'d'; };
 
 /* ---------- landing ---------- */
 function vLanding(){
   const role = S.role, pick = role ? (role==='brand'?BRANDS:ARTISTS) : null;
-  const mr = byId('milarouge'), oh = byId('offhours');
+  const mr = byId('killa-fonic'), oh = byId('offhours');
   return `<div class="land pg">
-  <header class="lnav"><div class="logo" data-do="scroll" data-v="top">MATCHD<i>.</i></div><button class="ln" data-do="scroll" data-v="how">How it works</button><button class="ln hide" data-do="role" data-v="artist">For Artists</button><button class="ln hide" data-do="role" data-v="brand">For Brands</button><span class="sp"></span><span class="badge warn">Synthetic demo data</span><button class="btn sm" data-do="theme">${ico('sun')}Light / dark</button><button class="btn sm pri" data-do="scroll" data-v="start">Get started</button></header>
+  <header class="lnav"><div class="logo" data-do="scroll" data-v="top">MATCHD<i>.</i></div><button class="ln" data-do="scroll" data-v="how">How it works</button><button class="ln hide" data-do="role" data-v="artist">For Artists</button><button class="ln hide" data-do="role" data-v="brand">For Brands</button><span class="sp"></span><span class="badge warn">Demo data</span><button class="btn sm" data-do="theme">${ico('sun')}Light / dark</button><button class="btn sm pri" data-do="scroll" data-v="start">Get started</button></header>
   <section class="hero"><div class="fx"><span class="badge">Artists × Brands × Collabs</span>
    <h1>Where music<br>meets <em>brands.</em></h1>
    <p class="lead">Discover the right collaborators, get matched with brands or artists that fit your vibe, and turn ideas into real campaigns.</p>
@@ -777,7 +918,7 @@ function convos(){
 function demoPath(){
   const f = S.flags;
   const steps = [['Brand login', (S.acct && me().type==='brand') || f.wasBrand], ['Discover an artist', f.discovered], ['Inspect the calculated score', f.analysis], ['Switch to the artist account and Connect', f.artistConnected], ['Mutual match', Object.keys(S.matches).length>0], ['Open the workspace', f.ws], ['Build a PR package', f.pkg], ['Generate concept and preview', f.concept]];
-  return `<div class="card fx"><h3>Demo path</h3><div style="margin-top:10px">${steps.map(s=>`<div class="chk ${s[1]?'done':''}"><span class="dot"></span><span>${s[0]}</span></div>`).join('')}</div><p class="small mute" style="margin-top:12px">All identities, prices and audience data are synthetic. Scores use the proposed weighting (30/20/20/15/10/5) and are calculated, not hardcoded.</p></div>`;
+  return `<div class="card fx"><h3>Demo path</h3><div style="margin-top:10px">${steps.map(s=>`<div class="chk ${s[1]?'done':''}"><span class="dot"></span><span>${s[0]}</span></div>`).join('')}</div><p class="small mute" style="margin-top:12px">Artists are the public Global Records roster; audience data and score inputs are demo estimates; brands, prices and workspaces are fictional. Scores use the proposed weighting (30/20/20/15/10/5) and are calculated, not hardcoded.</p></div>`;
 }
 function vHome(){
   const m = me(), q = queue().slice(0,6), inc = incoming(), mt = myMatches(), up = upcoming(), cv = convos();
@@ -879,7 +1020,7 @@ function vAnalytics(){
   const avg = list.length ? Math.round(list.reduce((n,x)=>n+x.s,0)/list.length) : 0;
   const shared = {}; list.forEach(x => { if (x.o.type!==me().type) coverage(me().interests, x.o.interests).shared.forEach(i => shared[i] = (shared[i]||0)+1); });
   const top = Object.entries(shared).sort((p,q)=>q[1]-p[1]).slice(0,5);
-  return `<div class="pg"><div class="ph1"><div><h1>Analytics</h1><p class="mute">Demo analytics, calculated from the synthetic data in this prototype.</p></div><span class="badge warn">Demo data</span></div>
+  return `<div class="pg"><div class="ph1"><div><h1>Analytics</h1><p class="mute">Demo analytics, calculated from demo estimates in this prototype.</p></div><span class="badge warn">Demo data</span></div>
   <div class="tiles fx" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="card mini-stat"><b>${cnt('connect')}</b><span class="mute small">Interests sent</span></div><div class="card mini-stat"><b>${myMatches().length}</b><span class="mute small">Mutual matches</span></div><div class="card mini-stat"><b>${cnt('save')}</b><span class="mute small">Saved</span></div><div class="card mini-stat"><b>${avg}%</b><span class="mute small">Average compatibility</span></div></div>
   <div class="grid g2" style="margin-top:16px;align-items:start"><div class="card fx"><h3 style="margin-bottom:6px">Compatibility with every profile</h3>${list.map(x=>`<div class="abar"><span>${esc(x.o.name)}</span><div class="bar"><i style="width:${x.s}%"></i></div><span>${x.s}%</span></div>`).join('')}</div>
   <div class="card fx"><h3 style="margin-bottom:6px">Interests you share most</h3>${top.length ? top.map(t=>`<div class="abar"><span>${esc(t[0])}</span><div class="bar"><i style="width:${Math.round(t[1]/Math.max(1,others().length)*100)}%"></i></div><span>${t[1]}</span></div>`).join('') : '<div class="empty">No shared interests found.</div>'}<p class="small mute" style="margin-top:10px">Counts show how many opposite-side profiles share each interest with you.</p></div></div></div>`;
@@ -979,7 +1120,7 @@ function shell(content, fit){
   const bottom = [['home','Home'],['discover','Discover'],['matches','Matches'],['inbox','Messages'],['more','More']].map(n=>`<button class="${cur===n[0]||(n[0]==='more'&&['projects','calendar','analytics','profile'].includes(cur))?'on':''}" data-do="nav" data-v="${n[0]}">${ico(n[0])}${n[1]}${badge(n[0])}</button>`).join('');
   const menu = S.menu ? `<div class="menu" role="menu"><div class="mh">Switch demo account</div>${[['Brands',BRANDS],['Artists',ARTISTS]].map(g=>g[1].map(o=>`<button class="${o.id===S.acct?'on':''}" data-do="acct" data-v="${o.id}"><span class="av" style="${artVars(o)};width:30px;height:30px;font-size:11px">${mono(o)}</span>${esc(o.name)}<span class="small mute" style="margin-left:auto">${g[0].slice(0,-1)}</span></button>`).join('')).join('')}<hr><button data-do="nav" data-v="profile">${ico('profile')}My profile</button><button data-do="theme">${ico('sun')}Light / dark</button><button data-do="reset">${ico('reset')}Reset demo</button><button data-do="logout">${ico('logout')}Sign out</button></div>` : '';
   return `<div class="shell"><aside class="rail"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div>${rail}<button class="promo" data-do="nav" data-v="discover"><span>From match<br>to campaign.</span><i>${ico('arrow')}</i></button></aside>
-  <header class="topbar"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div><div class="search">${ico('search')}<input id="q" type="search" placeholder="Search artists, brands, campaigns…" aria-label="Search" value="${esc(S.filt.q||'')}"></div><span class="sp"></span><span class="badge warn" style="white-space:nowrap">Synthetic demo</span>
+  <header class="topbar"><div class="logo" data-do="nav" data-v="home">MATCHD<i>.</i></div><div class="search">${ico('search')}<input id="q" type="search" placeholder="Search artists, brands, campaigns…" aria-label="Search" value="${esc(S.filt.q||'')}"></div><span class="sp"></span><span class="badge warn" style="white-space:nowrap">Demo</span>
    <button class="bell" data-do="nav" data-v="inbox" aria-label="Notifications">${ico('bell')}${unread?'<i class="dotb"></i>':''}</button>
    <button class="acct" data-do="menu" aria-label="Account menu" aria-haspopup="true"><span class="av" style="${artVars(me())}">${mono(me())}</span><span class="nm">${esc(me().name)}</span>${ico('chev')}</button>${menu}</header>
   <main class="content ${fit?'fit':''}">${content}</main><nav class="bottom" aria-label="Main">${bottom}</nav></div>`;
@@ -1032,7 +1173,7 @@ function makeConcept(key){
       caption:`${a.name} × ${b.name}. A limited collaboration for both communities. #collab`};
   }
   const sel = brand.catalogue.filter(p => w.pkg.items[p[0]]).sort((p,q)=>q[2]-p[2]), hero = (sel[0] || [...brand.catalogue].sort((p,q)=>q[2]-p[2])[0])[1];
-  if (brand.id==='offhours' && artist.id==='milarouge') return {title:'Last Train Home', hero:'Hero product: technical jacket, styled naturally.',
+  if (brand.id==='offhours' && artist.id==='__scripted-off') return {title:'Last Train Home', hero:'Hero product: technical jacket, styled naturally.',
     logline:'A short fashion film following Mila Rouge after a studio session, as she crosses the city to catch the last train home.',
     beats:['Studio door closes; Mila steps into the night wearing the technical jacket.','Empty platform: the hoodie layered underneath, the silver accessory catching the light.','On the train: crossbody bag, notebook, lyric fragments over original music.','Final frame: OFFHOURS lockup and paid-partnership disclosure.'],
     caption:'After the session, the city is quiet. Last Train Home — wearing the OFFHOURS technical jacket. #ad #paidpartnership'};
